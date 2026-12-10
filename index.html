@@ -125,6 +125,16 @@ footer a{color:var(--muted)}
 :root[data-theme="dark"] .rbtn.r2{background:#52627a;border-color:#6b7b95}
 :root[data-theme="dark"] .rbtn.r4{background:#2563eb}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rbtn.r1{background:#dc2626}:root:not([data-theme="light"]) .rbtn.r2{background:#52627a;border-color:#6b7b95}:root:not([data-theme="light"]) .rbtn.r4{background:#2563eb}}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--faint);margin-right:8px;vertical-align:1px}
+.sdot.ok{background:var(--ok)}
+.sdot.busy{background:var(--accent)}
+.sdot.bad{background:var(--bad)}
+.txt{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.txt:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#syncPanel{margin-bottom:16px}
+.smsg{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.smsg.bad{color:var(--bad)}
+.sline{margin:0 0 12px;font-size:15px}
 .caught{font-size:24px;font-weight:700;color:var(--ok)}
 @media (max-width:600px){.counters{grid-template-columns:repeat(2,1fr)}.rate{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:600px){.wrap{padding:16px 12px 48px}.flip{min-height:220px;padding:20px}.flip .q{font-size:20px}.flip .a{font-size:22px}h1{font-size:22px}}
@@ -138,10 +148,13 @@ footer a{color:var(--muted)}
       <p class="sub" id="subtitle"></p>
     </div>
     <div class="row mid">
+      <button class="btn" id="syncBtn" type="button" aria-controls="syncPanel" aria-expanded="false">Sign in to sync</button>
       <button class="btn" id="themeBtn" type="button" title="Switch light/dark">Dark mode</button>
       <button class="btn danger" id="resetBtn" type="button">Reset progress</button>
     </div>
   </header>
+
+  <div class="card hidden" id="syncPanel" aria-live="polite"></div>
 
   <div class="tabs" role="tablist" style="margin-bottom:16px">
     <button class="tab" role="tab" data-mode="cards" type="button">Flashcards <span class="count" id="nAll"></span></button>
@@ -190,7 +203,6 @@ footer a{color:var(--muted)}
           <button class="rbtn r4" type="button" data-rate="4"><span class="rl">4 &middot; Easy</span><span class="ri" id="ri4"></span></button>
         </div>
         <div class="row hidden" id="caughtBar" style="margin-top:16px">
-          <button class="btn primary" id="aMoreNew" type="button">Study more new cards</button>
           <button class="btn" id="aAhead" type="button">Practice ahead (soonest due)</button>
           <button class="btn" id="aBrowse" type="button">Browse all</button>
         </div>
@@ -279,7 +291,7 @@ footer a{color:var(--muted)}
   var LEARN_STEPS = [1, 10];      // minutes
   var RELEARN_STEPS = [1];        // minutes
   var GRAD_GOOD = 1, GRAD_EASY = 4; // days
-  var NEW_PER_DAY = 20, NEW_EXTRA = 10;
+  // No daily cap on new cards: every unseen card is always available in the queue.
   var LEARN_AHEAD = 15 * MIN;
   var MASTERED_DAYS = 7;
   var clockOffset = 0;            // test hook only
@@ -372,7 +384,9 @@ footer a{color:var(--muted)}
     if (!c || typeof c !== "object") return null;
     var okState = ["new", "learning", "review", "relearning"].indexOf(c.state) >= 0;
     if (!okState || typeof c.ease !== "number" || typeof c.interval !== "number" || typeof c.due !== "number") return null;
-    return { state: c.state, ease: Math.max(MIN_EASE, c.ease), interval: c.interval, reps: Math.max(0, c.reps | 0), lapses: Math.max(0, c.lapses | 0), due: c.due, step: Math.max(0, c.step | 0) };
+    var out = { state: c.state, ease: Math.max(MIN_EASE, c.ease), interval: c.interval, reps: Math.max(0, c.reps | 0), lapses: Math.max(0, c.lapses | 0), due: c.due, step: Math.max(0, c.step | 0) };
+    if (typeof c.u === "number" && c.u > 0) out.u = c.u;   // last-changed time, used to merge with the cloud copy
+    return out;
   }
   // Old format (v1): { marks: { id: "know" | "again" }, missed: [ids] }
   function migrateV1(p1) {
@@ -386,7 +400,7 @@ footer a{color:var(--muted)}
     return srs;
   }
   function loadProgress() {
-    var out = { srs: {}, missed: [], meta: emptyMeta(), quizSrs: true, migrated: false };
+    var out = { srs: {}, missed: [], meta: emptyMeta(), quizSrs: true, studyU: 0, migrated: false };
     if (!store.ok) return out;
     try {
       var raw2 = localStorage.getItem(KEY);
@@ -401,6 +415,7 @@ footer a{color:var(--muted)}
         out.missed = cleanIds(p && p.missed);
         if (p && p.meta && typeof p.meta === "object") out.meta = { day: String(p.meta.day || today()), newDone: p.meta.newDone | 0, extra: p.meta.extra | 0 };
         if (p && p.quizSrs === false) out.quizSrs = false;
+        if (p && typeof p.su === "number") out.studyU = p.su;
         return out;
       }
       var raw1 = localStorage.getItem(KEY1);
@@ -411,18 +426,45 @@ footer a{color:var(--muted)}
     } catch (e) {}
     return out;
   }
-  function saveProgress() {
+  // Change tracking: stamps each changed card (and the study state) with the time it changed, and tells the cloud sync what to upload.
+  var cloud = null, lastSig = {}, lastStudySig = "";
+  function sig(c) { return [c.state, c.ease, c.interval, c.reps, c.lapses, c.due, c.step].join("|"); }
+  function studySig(x) { return JSON.stringify([x.missed, x.meta.day, x.meta.newDone, x.meta.extra, x.quizSrs]); }
+  function resetTracking() {
+    lastSig = {};
+    Object.keys(state.srs).forEach(function (k) { lastSig[k] = sig(state.srs[k]); });
+    lastStudySig = studySig(state);
+  }
+  function trackChanges() {
+    var t = now(), diff = { changed: [], deleted: [], study: false };
+    Object.keys(state.srs).forEach(function (k) {
+      var c = state.srs[k], s = sig(c);
+      if (lastSig[k] !== s) { c.u = t; lastSig[k] = s; diff.changed.push(k); }
+      else if (!c.u && lastSig[k] === undefined) { lastSig[k] = s; }
+    });
+    Object.keys(lastSig).forEach(function (k) { if (!state.srs[k]) { delete lastSig[k]; diff.deleted.push(k); } });
+    var ss = studySig(state);
+    if (ss !== lastStudySig) { lastStudySig = ss; state.studyU = t; diff.study = true; }
+    return diff;
+  }
+  function writeLocal() {
     if (!store.ok) return false;
     try {
-      localStorage.setItem(KEY, JSON.stringify({ v: 2, srs: state.srs, missed: state.missed, meta: state.meta, quizSrs: state.quizSrs }));
+      localStorage.setItem(KEY, JSON.stringify({ v: 2, srs: state.srs, missed: state.missed, meta: state.meta, quizSrs: state.quizSrs, su: state.studyU }));
       return true;
     } catch (e) { return false; }
+  }
+  function saveProgress() {
+    var diff = trackChanges();
+    var ok = writeLocal();
+    if (cloud && (diff.changed.length || diff.deleted.length || diff.study)) { cloud.note(diff); cloud.queue(); }
+    return ok;
   }
 
   var saved = loadProgress();
   var state = {
     mode: "cards",
-    srs: saved.srs, missed: saved.missed, meta: saved.meta, quizSrs: saved.quizSrs,
+    srs: saved.srs, missed: saved.missed, meta: saved.meta, quizSrs: saved.quizSrs, studyU: saved.studyU,
     // flashcards
     fmode: "anki", fCat: "all", flipped: false, cur: null, ahead: false, session: 0,
     bOrder: allIds(), bIdx: 0, newOrder: shuffle(allIds()),
@@ -430,11 +472,12 @@ footer a{color:var(--muted)}
     kind: "exam", qCat: "parking", qLen: "10", smartLen: "15", phase: "setup",
     qs: [], qi: 0, picked: null, answers: [], runKind: "exam"
   };
+  resetTracking();
   if (saved.migrated) { if (saveProgress()) { try { localStorage.removeItem(KEY1); } catch (e) {} } }
 
   $("nAll").textContent = ITEMS.length;
   $("subtitle").textContent = ITEMS.length + " questions drawn from the California Driver's Handbook (DL 600, Rev. 6/2025), as Anki-style spaced-repetition flashcards, a practice exam, and a cheat sheet.";
-  $("persistNote").textContent = store.ok ? "Your spaced-repetition schedule and missed quiz questions are saved in this browser (localStorage) and kept after you close it. " : "This browser is blocking local storage, so progress will not be saved after you close the page. ";
+  $("persistNote").textContent = store.ok ? "Your spaced-repetition schedule and missed quiz questions are saved in this browser (localStorage) and kept after you close it. Sign in to sync to keep a copy in your own cloud database and use it on other devices. " : "This browser is blocking local storage, so progress will not be saved after you close the page. ";
 
   // ---------- theme ----------
   function currentTheme() {
@@ -452,9 +495,14 @@ footer a{color:var(--muted)}
   renderThemeBtn();
 
   $("resetBtn").addEventListener("click", function () {
-    if (!window.confirm("Clear your spaced-repetition schedule and missed quiz questions saved in this browser?")) return;
+    var signed = cloud && cloud.signedIn();
+    if (!window.confirm(signed
+      ? "Clear your spaced-repetition schedule and missed quiz questions in this browser AND in your cloud copy (all synced devices)? Your review history log is kept."
+      : "Clear your spaced-repetition schedule and missed quiz questions saved in this browser?")) return;
     state.srs = {}; state.missed = []; state.meta = emptyMeta(); state.session = 0; state.ahead = false;
+    var diff = trackChanges();
     try { localStorage.removeItem(KEY); localStorage.removeItem(KEY1); } catch (e) {}
+    if (signed) { cloud.note(diff); cloud.queue(); }
     state.flipped = false; state.bIdx = 0; state.cur = pickNext(null);
     renderCards(); renderSetup();
   });
@@ -476,7 +524,6 @@ footer a{color:var(--muted)}
   // ---------- queue (Anki-style) ----------
   function inCat(id) { return state.fCat === "all" || ITEMS[id].c === state.fCat; }
   function rollMeta() { if (state.meta.day !== today()) state.meta = emptyMeta(); }
-  function allowance() { rollMeta(); return Math.max(0, NEW_PER_DAY + state.meta.extra - state.meta.newDone); }
   function isNew(c) { return !c || c.state === "new"; }
   function stats() {
     var t = now();
@@ -491,10 +538,10 @@ footer a{color:var(--muted)}
       else { if (c.due <= t) r.due++; if (c.interval >= MASTERED_DAYS) r.mastered++; }
       if (c.due > t && (r.next === null || c.due < r.next)) r.next = c.due;
     });
-    r.newCount = Math.min(r.unseen, allowance());
+    r.newCount = r.unseen;
     return r;
   }
-  // Priority: due learning -> due review -> new (within daily limit) -> learning due in the next 15 min.
+  // Priority: due learning -> due review -> new (no daily limit) -> learning due in the next 15 min.
   function pickNext(exclude) {
     var t = now(), L = [], R = [], U = [], N = {}, started = [];
     ITEMS.forEach(function (it) {
@@ -511,7 +558,7 @@ footer a{color:var(--muted)}
     L.sort(byDue); R.sort(byDue); U.sort(byDue); started.sort(byDue);
     var a = L.filter(not); if (a.length) return a[0];
     a = R.filter(not); if (a.length) return a[0];
-    if (allowance() > 0) { for (var i = 0; i < state.newOrder.length; i++) { if (N[state.newOrder[i]] && not(state.newOrder[i])) return state.newOrder[i]; } }
+    for (var i = 0; i < state.newOrder.length; i++) { if (N[state.newOrder[i]] && not(state.newOrder[i])) return state.newOrder[i]; }
     a = U.filter(not); if (a.length) return a[0];
     var fallback = L.concat(U); if (fallback.length) return fallback[0];   // last card left: do not get stuck
     if (state.ahead) { a = started.filter(not); if (a.length) return a[0]; if (started.length) return started[0]; }
@@ -521,6 +568,7 @@ footer a{color:var(--muted)}
     if (state.cur === null || !state.flipped) return;
     var id = state.cur, c = state.srs[id], wasNew = isNew(c);
     state.srs[id] = schedule(c, r, now());
+    if (cloud) cloud.log(id, r, "flashcard");
     if (wasNew) { rollMeta(); state.meta.newDone++; }
     state.session++;
     saveProgress();
@@ -553,8 +601,8 @@ footer a{color:var(--muted)}
   function renderCounters() {
     var st = stats();
     $("counters").innerHTML = cnt("New", st.newCount, "cnt-new") + cnt("Learning", st.learning, "cnt-learn") + cnt("Due", st.due, "cnt-due") + cnt("Mastered", st.mastered, "cnt-mast");
-    var left = allowance();
-    $("cntNote").textContent = "New cards are limited to " + NEW_PER_DAY + " a day (" + left + " left today; " + st.unseen + " unseen in this set). Mastered = a review interval of " + MASTERED_DAYS + " days or more.";
+    rollMeta();
+    $("cntNote").textContent = "No daily limit on new cards (" + st.unseen + " unseen in this set; " + state.meta.newDone + " new studied today). Mastered = a review interval of " + MASTERED_DAYS + " days or more.";
     return st;
   }
   function renderAnki() {
@@ -568,9 +616,8 @@ footer a{color:var(--muted)}
       flip.classList.remove("back");
       $("cCat").textContent = ""; $("cState").textContent = ""; $("cHint").textContent = "";
       var nextTxt = st.next !== null ? "Your next card is due in " + fmtWait(st.next - now()) + "." : (st.started === 0 && st.unseen > 0 ? "Study some new cards to get started." : "");
-      $("cBody").innerHTML = '<div class="caught">All caught up for now!</div><div class="ex">' + esc(nextTxt) + (st.unseen > 0 ? " " + st.unseen + " new card" + (st.unseen === 1 ? "" : "s") + " left unseen (daily limit reached)." : "") + "</div>";
+      $("cBody").innerHTML = '<div class="caught">All caught up for now!</div><div class="ex">' + esc(nextTxt) + "</div>";
       $("showRow").classList.add("hidden"); $("rateRow").classList.add("hidden"); $("caughtBar").classList.remove("hidden");
-      $("aMoreNew").classList.toggle("hidden", st.unseen === 0);
       $("aAhead").classList.toggle("hidden", st.started === 0);
       return;
     }
@@ -649,7 +696,6 @@ footer a{color:var(--muted)}
     b.addEventListener("click", function () { setFmode(b.getAttribute("data-fmode")); });
   });
   catSelect.addEventListener("change", function () { state.fCat = catSelect.value; resetPosition(); });
-  $("aMoreNew").addEventListener("click", function () { rollMeta(); state.meta.extra += NEW_EXTRA; saveProgress(); state.flipped = false; state.cur = pickNext(null); renderCards(); });
   $("aAhead").addEventListener("click", function () { state.ahead = true; state.flipped = false; state.cur = pickNext(null); renderCards(); });
   $("aBrowse").addEventListener("click", function () { setFmode("browse"); });
 
@@ -680,8 +726,10 @@ footer a{color:var(--muted)}
       var n = schedule(c, 1, t);
       if (was === "new" || was === "learning") n.lapses = (c ? c.lapses : 0) + 1;
       state.srs[id] = n;
+      if (cloud) cloud.log(id, 1, "quiz");
     } else if (isNew(c) || c.due <= t) {
       state.srs[id] = schedule(c, 3, t);
+      if (cloud) cloud.log(id, 3, "quiz");
     }
   }
   function launch(ids, k) {
@@ -889,13 +937,347 @@ footer a{color:var(--muted)}
     if (state.cur === null) { state.cur = pickNext(null); renderCards(); } else { renderCounters(); }
   }, 10000);
 
+  // ---------- cloud sync: Supabase Auth + PostgREST over plain fetch (no SDK, no CDN) ----------
+  // The publishable key is meant for browsers. Row-level security limits every row to the signed-in owner.
+  var SB_URL = "https://ftczmcwafmolfnwfdexg.supabase.co";
+  var SB_KEY = "sb_publishable_O_yG_Oo7JsGRvfZN9eLa_g_UC3EvdAG";
+  var SKEY = "caDmvKit.session", YKEY = "caDmvKit.sync";
+  var SITE = "https://ca-dmv-study-kit.onrender.com/";
+  cloud = (function () {
+    var C = { status: "off", msg: "", sentEmail: "", lastSync: 0, lastPull: 0, open: false, pending: { cards: {}, del: {}, study: false, logs: [] } };
+    var sess = null, timer = null, retryTimer = null, chain = Promise.resolve();
+    function lsGet(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+    function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    sess = lsGet(SKEY);
+    if (!(sess && sess.access_token && sess.refresh_token && sess.user && sess.user.id)) sess = null;
+    function iso(ms) { return new Date(ms).toISOString(); }
+    function validId(id) { return Number.isInteger(id) && id >= 0 && id < ITEMS.length; }
+    function run(fn) { var p = chain.then(function () { return fn(); }); chain = p.catch(function () {}); return p; }
+
+    // ----- HTTP -----
+    function req(path, o) {
+      o = o || {};
+      if (typeof window.fetch !== "function") return Promise.reject(new Error("This browser cannot reach the sync server."));
+      var h = { apikey: SB_KEY, "Content-Type": "application/json" };
+      if (o.token) h.Authorization = "Bearer " + o.token;
+      else if (o.auth && sess) h.Authorization = "Bearer " + sess.access_token;
+      if (o.prefer) h.Prefer = o.prefer;
+      return window.fetch(SB_URL + path, { method: o.method || "GET", headers: h, body: o.body === undefined ? undefined : JSON.stringify(o.body) })
+        .then(function (r) {
+          return r.text().then(function (t) { var b = null; try { b = t ? JSON.parse(t) : null; } catch (e) { b = t; } return { status: r.status, ok: r.ok, body: b }; });
+        }, function () { throw new Error("You look offline. Progress is saved here and will sync when you reconnect."); });
+    }
+    function errMsg(r) { var b = (r && r.body) || {}; return b.msg || b.message || b.error_description || b.error || ("Server error " + (r ? r.status : "")); }
+    function setSession(b, user) {
+      var exp = b.expires_at ? b.expires_at * 1000 : Date.now() + (b.expires_in || 3600) * 1000;
+      var u = user || b.user;
+      sess = { access_token: b.access_token, refresh_token: b.refresh_token, expires_at: exp, user: { id: u.id, email: u.email || "" } };
+      lsSet(SKEY, sess);
+    }
+    function dropSession(msg) {
+      sess = null; lsSet(SKEY, null);
+      C.pending = { cards: {}, del: {}, study: false, logs: [] };
+      setStatus("off", msg || "");
+    }
+    function refresh() {
+      if (!sess) return Promise.reject(new Error("Signed out."));
+      return req("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: sess.refresh_token } }).then(function (r) {
+        if (r.ok && r.body && r.body.access_token) { setSession(r.body, r.body.user || sess.user); return; }
+        if (r.status >= 400 && r.status < 500) dropSession("Your sign-in expired. Sign in again to keep syncing.");
+        throw new Error(errMsg(r));
+      });
+    }
+    function api(path, o) {
+      o = o || {}; o.auth = true;
+      if (!sess) return Promise.reject(new Error("Signed out."));
+      var fresh = sess.expires_at - 60000 > Date.now() ? Promise.resolve() : refresh();
+      return fresh.then(function () { return req(path, o); }).then(function (r) {
+        if (r.status === 401 && sess) return refresh().then(function () { return req(path, o); });
+        return r;
+      }).then(function (r) { if (!r.ok) throw new Error(errMsg(r)); return r.body; });
+    }
+
+    // ----- row mapping -----
+    function toRow(id, c) {
+      return { user_id: sess.user.id, card_id: Number(id), state: c.state, ease: c.ease, interval_val: c.interval, reps: c.reps, lapses: c.lapses,
+        due_at: iso(c.due || 0), step: c.step, updated_at: iso(c.u || now()) };
+    }
+    function fromRow(r) {
+      var c = cleanCard({ state: r.state, ease: Number(r.ease), interval: Number(r.interval_val), reps: r.reps, lapses: r.lapses, due: Date.parse(r.due_at), step: r.step });
+      if (c) { if (isNaN(c.due)) c.due = 0; c.u = Date.parse(r.updated_at) || 0; }
+      return c;
+    }
+    function studyRow() {
+      return { user_id: sess.user.id, missed_ids: state.missed.slice(), meta_day: state.meta.day, new_done: state.meta.newDone, extra_new: state.meta.extra,
+        quiz_srs: state.quizSrs, updated_at: iso(state.studyU || now()) };
+    }
+
+    // ----- merge (pure) -----
+    function score(c) { return c.state === "new" ? 0 : c.reps + c.lapses + 1; }
+    // Newer edit wins; without timestamps, the more-reviewed card wins; then the later due date.
+    function pickCard(l, r) {
+      if (!l) return r; if (!r) return l;
+      if (l.u && r.u && l.u !== r.u) return l.u > r.u ? l : r;
+      var a = score(l), b = score(r);
+      if (a !== b) return a > b ? l : r;
+      return (r.due || 0) > (l.due || 0) ? r : l;
+    }
+    // known = { ids: {id:true}, at } from this device's last successful sync with the same account (or null).
+    function mergeCards(local, remote, known) {
+      var out = {}, up = [];
+      Object.keys(remote).forEach(function (k) { out[k] = remote[k]; });
+      Object.keys(local).forEach(function (k) {
+        var l = local[k], r = remote[k];
+        if (!r) {
+          if (known && known.ids[k] && !((l.u || 0) > known.at)) return; // removed on another device (e.g. Reset) since our last sync
+          out[k] = l; up.push(Number(k)); return;
+        }
+        if (pickCard(l, r) === l && sig(l) !== sig(r)) { out[k] = l; up.push(Number(k)); }
+      });
+      return { srs: out, upload: up };
+    }
+    function sameStudy(a, b) { return studySig(a) === studySig(b); }
+    function mergeStudy(L, R, known) {
+      if (!R) return { s: L, up: true };
+      var Ru = Date.parse(R.updated_at) || 0;
+      var rs = { missed: cleanIds(R.missed_ids), meta: { day: String(R.meta_day || today()), newDone: R.new_done | 0, extra: R.extra_new | 0 }, quizSrs: R.quiz_srs !== false, u: Ru };
+      var lChanged = !known || (L.u || 0) > known.at, rChanged = !known || Ru > known.at;
+      if (!lChanged) return { s: rs, up: false };
+      if (!rChanged) return { s: L, up: !sameStudy(L, rs) };
+      var m = L.missed.slice(); rs.missed.forEach(function (x) { if (m.indexOf(x) < 0) m.push(x); });
+      var meta = L.meta.day === rs.meta.day
+        ? { day: L.meta.day, newDone: Math.max(L.meta.newDone, rs.meta.newDone), extra: Math.max(L.meta.extra, rs.meta.extra) }
+        : (rs.meta.day === today() ? rs.meta : L.meta);
+      var s = { missed: m, meta: meta, quizSrs: (L.u || 0) >= Ru ? L.quizSrs : rs.quizSrs, u: Math.max(L.u || 0, Ru) };
+      return { s: s, up: !sameStudy(s, rs) };
+    }
+
+    // ----- sync -----
+    function known() {
+      var k = lsGet(YKEY);
+      if (!k || !sess || k.uid !== sess.user.id) return null;
+      var ids = {}; (k.ids || []).forEach(function (x) { ids[x] = true; });
+      return { ids: ids, at: k.at || 0 };
+    }
+    function note(diff) {
+      if (!sess) return;
+      var P = C.pending;
+      diff.changed.forEach(function (k) { P.cards[k] = true; delete P.del[k]; });
+      diff.deleted.forEach(function (k) { P.del[k] = true; delete P.cards[k]; });
+      if (diff.study) P.study = true;
+    }
+    function log(id, rating, source) {
+      if (!sess) return;
+      C.pending.logs.push({ card_id: id, rating: rating, source: source, reviewed_at: iso(now()) });
+    }
+    function hasPending() { var P = C.pending; return Object.keys(P.cards).length + Object.keys(P.del).length + P.logs.length > 0 || P.study; }
+    function flush() {
+      if (!sess) return Promise.resolve();
+      var P = C.pending, ids = Object.keys(P.cards), dels = Object.keys(P.del), logs = P.logs.splice(0), doStudy = P.study;
+      if (!ids.length && !dels.length && !logs.length && !doStudy) { if (C.status !== "error") setStatus("synced"); return Promise.resolve(); }
+      P.cards = {}; P.del = {}; P.study = false;
+      var at = now(), snap = Object.keys(state.srs).map(Number), uid = sess.user.id;
+      setStatus("syncing");
+      var rows = ids.filter(function (k) { return state.srs[k]; }).map(function (k) { return toRow(k, state.srs[k]); });
+      var p = Promise.resolve();
+      if (rows.length) p = p.then(function () { return api("/rest/v1/srs_cards?on_conflict=user_id,card_id", { method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=minimal" }); });
+      if (dels.length) p = p.then(function () { return api("/rest/v1/srs_cards?user_id=eq." + uid + "&card_id=in.(" + dels.join(",") + ")", { method: "DELETE", prefer: "return=minimal" }); });
+      if (doStudy) p = p.then(function () { return api("/rest/v1/study_state?on_conflict=user_id", { method: "POST", body: [studyRow()], prefer: "resolution=merge-duplicates,return=minimal" }); });
+      if (logs.length) p = p.then(function () { return api("/rest/v1/review_logs", { method: "POST", body: logs.map(function (x) { x.user_id = uid; return x; }), prefer: "return=minimal" }); });
+      return p.then(function () {
+        lsSet(YKEY, { uid: uid, at: at, ids: snap });
+        C.lastSync = Date.now();
+        setStatus(hasPending() ? "syncing" : "synced");
+        if (hasPending()) queue();
+      }, function (e) {
+        if (sess) {
+          var Q = C.pending;
+          ids.forEach(function (k) { if (!Q.del[k]) Q.cards[k] = true; });
+          dels.forEach(function (k) { if (!Q.cards[k] && !state.srs[k]) Q.del[k] = true; });
+          if (doStudy) Q.study = true;
+          Q.logs = logs.concat(Q.logs);
+          setStatus("error", e.message);
+          retryLater();
+        }
+        throw e;
+      });
+    }
+    function pull() {
+      if (!sess) return Promise.resolve();
+      setStatus("syncing");
+      return flush().then(function () {
+        return Promise.all([
+          api("/rest/v1/srs_cards?select=card_id,state,ease,interval_val,reps,lapses,due_at,step,updated_at"),
+          api("/rest/v1/study_state?select=missed_ids,meta_day,new_done,extra_new,quiz_srs,updated_at")
+        ]);
+      }).then(function (res) {
+        var remote = {};
+        (res[0] || []).forEach(function (r) { var c = fromRow(r); if (c && validId(r.card_id)) remote[r.card_id] = c; });
+        var kn = known();
+        var mc = mergeCards(state.srs, remote, kn);
+        var ms = mergeStudy({ missed: state.missed, meta: state.meta, quizSrs: state.quizSrs, u: state.studyU }, (res[1] || [])[0] || null, kn);
+        state.srs = mc.srs; state.missed = ms.s.missed; state.meta = ms.s.meta; state.quizSrs = ms.s.quizSrs; state.studyU = ms.s.u;
+        resetTracking();
+        var P = C.pending; mc.upload.forEach(function (id) { P.cards[id] = true; }); if (ms.up) P.study = true;
+        writeLocal();
+        C.lastPull = Date.now();
+        onRemoteMerged();
+        if (!hasPending()) lsSet(YKEY, { uid: sess.user.id, at: now(), ids: Object.keys(state.srs).map(Number) });
+        return flush();
+      }).then(function () { C.lastSync = Date.now(); setStatus("synced"); }, function (e) { if (sess) { setStatus("error", e.message); retryLater(); } throw e; });
+    }
+    function queue() {
+      if (!sess) return;
+      if (C.status !== "error") setStatus("pending");
+      clearTimeout(timer);
+      timer = setTimeout(function () { run(flush).catch(function () {}); }, 400);
+    }
+    function retryLater() {
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(function () { if (sess) run(hasPending() ? flush : pull).catch(function () {}); }, 30000);
+    }
+
+    // ----- auth -----
+    function redirectUrl() { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : SITE; }
+    function sendLink(email) {
+      email = String(email || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { C.msg = "Enter a valid email address."; render(); return Promise.resolve(false); }
+      C.msg = "Sending..."; render();
+      return req("/auth/v1/otp?redirect_to=" + encodeURIComponent(redirectUrl()), { method: "POST", body: { email: email, create_user: true } }).then(function (r) {
+        if (!r.ok) throw new Error(r.status === 429 ? "Too many sign-in emails. Wait a minute and try again." : errMsg(r));
+        C.sentEmail = email; C.msg = ""; render(); return true;
+      }).catch(function (e) { C.msg = e.message; render(); return false; });
+    }
+    function finishSignIn(p) {
+      return p.then(function () {
+        C.msg = ""; C.sentEmail = ""; C.pending = { cards: {}, del: {}, study: false, logs: [] };
+        setStatus("syncing");
+        return run(pull).then(function () { return true; }, function () { return true; });
+      }).catch(function (e) { C.msg = e.message; render(); return false; });
+    }
+    function fromHashString(h) {
+      var q = new URLSearchParams(h.replace(/^#/, ""));
+      if (q.get("error_description") || q.get("error")) return { error: (q.get("error_description") || q.get("error")).replace(/\+/g, " ") };
+      if (!q.get("access_token") || !q.get("refresh_token")) return null;
+      return { access_token: q.get("access_token"), refresh_token: q.get("refresh_token"), expires_in: Number(q.get("expires_in")) || 3600, expires_at: Number(q.get("expires_at")) || 0 };
+    }
+    function useTokens(t) {
+      return finishSignIn(req("/auth/v1/user", { token: t.access_token }).then(function (r) {
+        if (!r.ok || !r.body || !r.body.id) throw new Error("That sign-in link has expired. Send a new one.");
+        setSession(t, r.body);
+      }));
+    }
+    // Accepts the 6-digit code, the link from the email, or the address the link landed on.
+    function verify(input) {
+      var s = String(input || "").trim();
+      if (!s) { C.msg = "Paste the link from the email, or type the code."; render(); return Promise.resolve(false); }
+      if (/^\d{6,10}$/.test(s)) {
+        if (!C.sentEmail) { C.msg = "Send yourself a sign-in email first."; render(); return Promise.resolve(false); }
+        return finishSignIn(req("/auth/v1/verify", { method: "POST", body: { type: "email", email: C.sentEmail, token: s } }).then(function (r) {
+          if (!r.ok || !r.body || !r.body.access_token) throw new Error(r.status === 403 || r.status === 400 ? "That code is wrong or has expired." : errMsg(r));
+          setSession(r.body);
+        }));
+      }
+      var hashAt = s.indexOf("#");
+      if (hashAt >= 0) {
+        var t = fromHashString(s.slice(hashAt));
+        if (t && t.error) { C.msg = t.error; render(); return Promise.resolve(false); }
+        if (t) return useTokens(t);
+      }
+      var u = null; try { u = new URL(s); } catch (e) {}
+      var th = u && (u.searchParams.get("token_hash") || u.searchParams.get("token"));
+      if (th) {
+        var type = u.searchParams.get("type") || "magiclink";
+        return finishSignIn(req("/auth/v1/verify", { method: "POST", body: { type: type, token_hash: th } }).then(function (r) {
+          if (!r.ok || !r.body || !r.body.access_token) throw new Error("That sign-in link has expired or was already used. Send a new one.");
+          setSession(r.body);
+        }));
+      }
+      C.msg = "That doesn't look like the sign-in link or code."; render(); return Promise.resolve(false);
+    }
+    function signOut() {
+      var tok = sess && sess.access_token;
+      clearTimeout(timer);
+      var p = tok ? req("/auth/v1/logout?scope=local", { method: "POST", token: tok }).catch(function () {}) : Promise.resolve();
+      dropSession("Signed out. Your progress stays saved in this browser.");
+      return p;
+    }
+    // ----- UI -----
+    var LABEL = { off: "Cloud sync off", pending: "Saving...", syncing: "Syncing...", synced: "Synced", error: "Sync problem" };
+    var DOT = { off: "", pending: "busy", syncing: "busy", synced: "ok", error: "bad" };
+    function setStatus(s, msg) { C.status = s; if (msg !== undefined) C.msg = msg; else if (s === "synced") C.msg = ""; render(); }
+    function timeLabel(ms) { var d = new Date(ms); return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+    function render() {
+      var btn = $("syncBtn"); if (!btn) return;
+      var signed = !!sess;
+      btn.innerHTML = '<span class="sdot ' + (signed ? DOT[C.status] : "") + '"></span>' + (signed ? esc(LABEL[C.status] || "Cloud sync") : "Sign in to sync");
+      btn.setAttribute("aria-expanded", C.open ? "true" : "false");
+      var p = $("syncPanel"); p.classList.toggle("hidden", !C.open);
+      if (!C.open) return;
+      var msg = C.msg ? '<p class="smsg ' + (C.status === "error" || /wrong|expired|valid|Too many|doesn|offline|first|Paste/.test(C.msg) ? "bad" : "") + '">' + esc(C.msg) + "</p>" : "";
+      var html;
+      if (signed) {
+        html = '<h2>Cloud sync</h2><p class="cap">Signed in as <strong>' + esc(sess.user.email) + "</strong>. Every rating and quiz answer is saved in this browser first, then copied to your private Supabase database, so you can pick up on any device.</p>" +
+          '<p class="sline"><span class="sdot ' + DOT[C.status] + '"></span>' + esc(LABEL[C.status]) + (C.status === "synced" && C.lastSync ? " at " + esc(timeLabel(C.lastSync)) : "") + "</p>" + msg +
+          '<div class="row mid"><button class="btn primary" id="syncNow" type="button">Sync now</button><button class="btn" id="syncOut" type="button">Sign out</button><button class="btn" id="syncClose" type="button">Close</button></div>';
+      } else if (!C.sentEmail) {
+        html = '<h2>Sign in to sync your progress</h2><p class="cap">Optional. Without signing in, progress stays in this browser only. With it, your cards and quiz history are saved to your own database and follow you to your phone or laptop.</p>' +
+          '<form id="syncForm1" class="row"><div class="grow"><label class="lbl" for="syncEmail">Email</label><input class="txt" id="syncEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>' +
+          '<button class="btn primary" type="submit">Email me a sign-in link</button><button class="btn" id="syncClose" type="button">Close</button></form>' + msg;
+      } else {
+        html = '<h2>Check your email</h2><p class="cap">We sent a sign-in email to <strong>' + esc(C.sentEmail) + "</strong>. Click the link in it on this device. If the link opens the wrong page, or you are on another device, copy the link (or the page address it opened) and paste it below. If the email has a code, you can type that instead.</p>" +
+          '<form id="syncForm2" class="row"><div class="grow"><label class="lbl" for="syncCode">Sign-in link or code</label><input class="txt" id="syncCode" type="text" autocomplete="one-time-code" placeholder="https://... or 123456"></div>' +
+          '<button class="btn primary" type="submit">Sign in</button><button class="btn" id="syncBack" type="button">Use a different email</button></form>' + msg;
+      }
+      p.innerHTML = html;
+      var f1 = $("syncForm1"), f2 = $("syncForm2");
+      if (f1) f1.addEventListener("submit", function (e) { e.preventDefault(); sendLink($("syncEmail").value); });
+      if (f2) f2.addEventListener("submit", function (e) { e.preventDefault(); verify($("syncCode").value); });
+      if ($("syncBack")) $("syncBack").addEventListener("click", function () { C.sentEmail = ""; C.msg = ""; render(); });
+      if ($("syncClose")) $("syncClose").addEventListener("click", function () { C.open = false; render(); });
+      if ($("syncNow")) $("syncNow").addEventListener("click", function () { run(pull).catch(function () {}); });
+      if ($("syncOut")) $("syncOut").addEventListener("click", function () { signOut(); });
+    }
+    $("syncBtn").addEventListener("click", function () { C.open = !C.open; if (!C.open && !sess) C.msg = ""; render(); });
+
+    function boot() {
+      var h = location.hash || "";
+      var t = /access_token=|error_description=/.test(h) ? fromHashString(h) : null;
+      if (t) {
+        try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+        if (t.error) { C.open = true; C.msg = t.error + " Send a new sign-in link."; render(); return Promise.resolve(); }
+        C.open = true; render();
+        return useTokens(t);
+      }
+      render();
+      if (sess) { setStatus("syncing"); return run(pull).catch(function () {}); }
+      return Promise.resolve();
+    }
+    window.addEventListener("online", function () { if (sess) run(pull).catch(function () {}); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible" && sess && Date.now() - C.lastPull > 30000) run(pull).catch(function () {});
+    });
+
+    C.note = note; C.log = log; C.queue = queue; C.flush = function () { clearTimeout(timer); return run(flush); }; C.pull = function () { return run(pull); };
+    C.boot = boot; C.sendLink = sendLink; C.verify = verify; C.signOut = signOut;
+    C.signedIn = function () { return !!sess; }; C.session = function () { return sess; };
+    C.mergeCards = mergeCards; C.mergeStudy = mergeStudy; C.pickCard = pickCard; C.toRow = toRow; C.fromRow = fromRow;
+    C.config = { url: SB_URL, key: SB_KEY };
+    return C;
+  })();
+  function onRemoteMerged() {
+    if (state.cur === null || !state.flipped) { state.flipped = false; state.cur = pickNext(null); }
+    renderCards(); renderSetup();
+  }
+
   // Small hook used by the automated tests; harmless in normal use.
-  window.DmvKit = { schedule: schedule, previewNextInterval: previewNextInterval, newCard: newCard, state: state, stats: stats, pickNext: pickNext, smartPick: smartPick, weightFor: weightFor, now: now, advance: function (ms) { clockOffset += ms; } };
+  window.DmvKit = { schedule: schedule, previewNextInterval: previewNextInterval, newCard: newCard, state: state, stats: stats, pickNext: pickNext, smartPick: smartPick, weightFor: weightFor, now: now, cloud: cloud, advance: function (ms) { clockOffset += ms; } };
 
   setMode("cards");
   state.cur = pickNext(null);
   renderCards();
   renderQuiz();
+  window.DmvKit.ready = cloud.boot();
 })();
 </script>
 </body>
