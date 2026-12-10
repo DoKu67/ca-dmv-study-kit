@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CA DMV Knowledge Test Study Kit</title>
+<script>
+(function(){try{var t=localStorage.getItem('caDmvKit.theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --surface2:#eef1f6; --border:#d8dde6; --border2:#b8c0cd;
+  --text:#111827; --muted:#4b5563; --faint:#6b7280;
+  --accent:#1e3a8a; --accent-hover:#1e40af; --accent-soft:#e6ecfa; --on-accent:#ffffff;
+  --ok:#15803d; --ok-soft:#e3f5e9; --bad:#b91c1c; --bad-soft:#fce8e8;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120; --surface:#121a2b; --surface2:#1a2438; --border:#2a3650; --border2:#3b4a68;
+    --text:#e6eaf2; --muted:#a8b3c7; --faint:#8b97ad;
+    --accent:#4f7cff; --accent-hover:#6b91ff; --accent-soft:#1b2a4d; --on-accent:#ffffff;
+    --ok:#4ade80; --ok-soft:#12331f; --bad:#f87171; --bad-soft:#3a1618;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120; --surface:#121a2b; --surface2:#1a2438; --border:#2a3650; --border2:#3b4a68;
+  --text:#e6eaf2; --muted:#a8b3c7; --faint:#8b97ad;
+  --accent:#4f7cff; --accent-hover:#6b91ff; --accent-soft:#1b2a4d; --on-accent:#ffffff;
+  --ok:#4ade80; --ok-soft:#12331f; --bad:#f87171; --bad-soft:#3a1618;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:24px 20px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;font-size:15px}
+h2{font-size:20px;margin:0 0 4px}
+.cap{color:var(--muted);font-size:14px;margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+.card + .card{margin-top:16px}
+.tabs{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.tab{border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:8px;font:inherit;font-size:15px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.count{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:600;text-align:center}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 14px;border-radius:9px;font:inherit;font-size:15px;cursor:pointer;transition:background .12s,border-color .12s}
+.btn:hover:not(:disabled){background:var(--surface2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.primary:hover:not(:disabled){background:var(--accent-hover)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row.mid{align-items:center}
+.grow{flex:1 1 260px;min-width:220px}
+label.lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+select{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;user-select:none;padding:8px 0}
+.switch input{width:18px;height:18px;accent-color:var(--accent)}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.bar{height:8px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);overflow:hidden}
+.bar > div{height:100%;background:var(--accent);transition:width .2s ease}
+.bar.ok > div{background:var(--ok)}
+.flip{margin-top:16px;min-height:260px;padding:26px;border-radius:14px;border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:12px;user-select:none;outline:none}
+.flip:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.flip.back{background:var(--surface2);border-color:var(--border2)}
+.flip .q{font-size:23px;line-height:1.35;font-weight:500}
+.flip .a{font-size:25px;line-height:1.3;font-weight:700;color:var(--accent)}
+.flip .ex{color:var(--muted);font-size:16px}
+.choices{display:flex;flex-direction:column;gap:8px}
+.choice{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:16px;cursor:pointer}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice:disabled{cursor:default}
+.choice .n{color:var(--faint);min-width:16px;font-weight:600}
+.choice.right{background:var(--ok-soft);border-color:var(--ok)}
+.choice.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.choice.dim{opacity:.55;color:var(--muted)}
+.qq{font-size:21px;line-height:1.35;font-weight:500;margin:18px 0 14px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:600}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.bad{background:var(--bad-soft);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border2);padding:8px 10px}
+td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th.num{text-align:right}
+.ok-t{color:var(--ok);font-weight:600}
+.bad-t{color:var(--bad);font-weight:600}
+.review{list-style:none;padding:0;margin:0}
+.review li{padding:12px 0;border-bottom:1px solid var(--border)}
+.review li:last-child{border-bottom:0}
+.review .t{font-weight:600}
+.review .d{color:var(--muted);font-size:15px;margin-top:2px}
+.review .m{color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.kbd{display:inline-block;padding:0 6px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);background:var(--surface2)}
+.note{margin-top:16px;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:14px}
+footer{margin-top:28px;color:var(--faint);font-size:13px}
+footer a{color:var(--muted)}
+.hidden{display:none!important}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+@media (max-width:600px){.wrap{padding:16px 12px 48px}.flip{min-height:220px;padding:20px}.flip .q{font-size:20px}.flip .a{font-size:22px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>CA DMV Knowledge Test Study Kit</h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+    <div class="row mid">
+      <button class="btn" id="themeBtn" type="button" title="Switch light/dark">Dark mode</button>
+      <button class="btn danger" id="resetBtn" type="button">Reset progress</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" style="margin-bottom:16px">
+    <button class="tab" role="tab" data-mode="cards" type="button">Flashcards <span class="count" id="nAll"></span></button>
+    <button class="tab" role="tab" data-mode="quiz" type="button">Quiz</button>
+    <button class="tab" role="tab" data-mode="cheat" type="button">Cheat sheet</button>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <section id="view-cards">
+    <div class="card">
+      <h2>Flashcards</h2>
+      <p class="cap">Click the card or press <span class="kbd">Space</span> to flip. <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> move, <span class="kbd">K</span> Know it, <span class="kbd">A</span> Study again. Your marks are saved in this browser.</p>
+      <div class="row">
+        <div class="grow">
+          <label class="lbl" for="fCat">Category</label>
+          <select id="fCat"></select>
+        </div>
+        <label class="switch"><input type="checkbox" id="onlyAgain"> Only &ldquo;Study again&rdquo; cards</label>
+      </div>
+      <div class="meta" style="margin-top:16px"><span id="fPos"></span><span id="fStats"></span></div>
+      <div class="bar ok"><div id="fBar" style="width:0%"></div></div>
+      <div class="flip" id="flip" role="button" tabindex="0" aria-live="polite">
+        <div class="meta" style="margin:0"><span id="cCat"></span><span id="cState"></span></div>
+        <div id="cBody"></div>
+        <div class="meta" style="margin:0;color:var(--faint)"><span id="cHint"></span></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="fPrev" type="button">&larr; Prev</button>
+        <button class="btn" id="fFlip" type="button">Flip</button>
+        <button class="btn" id="fNext" type="button">Next &rarr;</button>
+        <button class="btn primary" id="fKnow" type="button">Know it (K)</button>
+        <button class="btn" id="fAgain" type="button">Study again (A)</button>
+        <button class="btn" id="fShuffle" type="button">Shuffle</button>
+        <button class="btn" id="fReset" type="button">Reset marks</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="view-quiz" class="hidden">
+    <div class="card" id="qSetup">
+      <h2>Multiple-choice quiz</h2>
+      <p class="cap">Three choices per question, like the DMV&rsquo;s own sample tests. <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> to answer, <span class="kbd">Enter</span> or <span class="kbd">&rarr;</span> for next.</p>
+      <div class="seg" id="kindSeg">
+        <button type="button" data-kind="exam">Practice exam (36)</button>
+        <button type="button" data-kind="category">By category</button>
+        <button type="button" data-kind="missed">Missed questions <span class="count" id="missedCount">0</span></button>
+      </div>
+      <div id="kindInfo" style="margin-top:16px"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="qStart" type="button">Start quiz</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="qRun">
+      <h2 id="rTitle"></h2>
+      <div class="meta" style="margin-top:8px"><span id="rPos"></span><span id="rScore"></span></div>
+      <div class="bar"><div id="rBar" style="width:0%"></div></div>
+      <div class="qq" id="rQ"></div>
+      <div class="choices" id="rChoices"></div>
+      <div id="rFeedback" style="margin-top:14px"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" id="rNext" type="button" disabled>Next question &rarr;</button>
+        <button class="btn" id="rQuit" type="button">Quit to setup</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="qDone">
+      <h2>Results</h2>
+      <p id="dSummary" style="margin:8px 0"></p>
+      <div id="dBadge"></div>
+      <div style="margin-top:16px;overflow-x:auto">
+        <table id="dTable"></table>
+      </div>
+      <ul class="review" id="dReview" style="margin-top:12px"></ul>
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" id="dRetry" type="button">Retry same questions</button>
+        <button class="btn" id="dMissed" type="button">Practice missed</button>
+        <button class="btn" id="dExam" type="button">New practice exam</button>
+        <button class="btn" id="dSetup" type="button">Back to setup</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHEAT -->
+  <section id="view-cheat" class="hidden"></section>
+
+  <div class="note" id="note">Every answer here is checked against the California Driver&rsquo;s Handbook, DL 600 (Rev. 6/2025). When a practice site disagrees with the handbook, go with the handbook.</div>
+
+  <footer>
+    <div id="persistNote"></div>
+    Sources: California Driver&rsquo;s Handbook DL 600 English (Rev. 6/2025), dmv.ca.gov/portal/file/california-driver-handbook-pdf; CA DMV Driver&rsquo;s Handbooks page; CA DMV Videos page; CA DMV Sample Class C Written Tests 1&ndash;4.
+  </footer>
+</div>
+
+<script id="data" type="application/json">{"cats":[{"id":"parking","label":"Parking & curbs"},{"id":"speed","label":"Speed limits"},{"id":"signs","label":"Signals, signs & markings"},{"id":"turns","label":"Lanes, turns & passing"},{"id":"row","label":"Right-of-way & sharing the road"},{"id":"safe","label":"Safe driving & emergencies"},{"id":"dui","label":"Alcohol & drugs"},{"id":"collide","label":"Insurance, collisions & records"},{"id":"license","label":"Licensing & teen rules"}],"raw":[["parking","How close to a fire hydrant may you park?","No closer than 15 feet","No closer than 10 feet","No closer than 5 feet","Never park within 15 feet of a fire hydrant or a fire station driveway."],["parking","You may not park within how many feet of a marked or unmarked crosswalk (no curb extension)?","20 feet","10 feet","5 feet","Never park within 20 feet of a marked or unmarked crosswalk, or within 15 feet where a curb extension is present."],["parking","Where a crosswalk has a curb extension, the no-parking distance is:","15 feet","20 feet","25 feet","Within 15 feet of a crosswalk where a curb extension is present (20 feet otherwise)."],["parking","How close may you park to a sidewalk ramp for disabled persons?","No closer than 3 feet","No closer than 1 foot","Directly in front of it is allowed for 5 minutes","Never park within three feet of a sidewalk ramp for disabled persons, or in front of a curb that provides wheelchair access."],["parking","What color curb means no stopping, standing, or parking?","Red","White","Green","Red: no stopping, standing, or parking. Buses may stop at a red zone marked for buses only."],["parking","A white curb means you may:","Stop only long enough to pick up or drop off passengers","Park for a posted time limit","Load and unload freight","White: stop only long enough to pick up or drop off passengers."],["parking","A green curb means:","Park for a limited time (posted or painted on the curb)","No stopping at any time","Disabled parking only","Green: park for a limited time. The limit may be posted on signs or painted on the curb."],["parking","A yellow-painted curb is for:","Loading and unloading passengers and freight","Disabled parking only","Emergency vehicles only","Yellow: load and unload passengers and freight; do not stop longer than the time posted. Noncommercial drivers usually must stay with the vehicle."],["parking","Who can legally park next to a curb painted blue?","A disabled person, or someone driving one, with a special placard or plate","Anyone picking up or dropping off passengers","Anyone parked less than 15 minutes","Blue: parking for a disabled person or someone driving a disabled person, with a special placard or license plate."],["parking","When may you park in the crosshatched (diagonal lines) area next to a disabled space?","Never","If you have a disabled placard","For under 15 minutes","Never park in the crosshatched area next to a designated disabled parking space."],["parking","Parking headed downhill next to a curb, turn your front wheels:","Into (toward) the curb","Away from the curb","Straight ahead","Downhill: turn the front wheels into the curb or right toward the side of the road."],["parking","Parking headed uphill next to a curb, turn your front wheels:","Away from the curb, and let the car roll back to touch it","Into the curb","Straight ahead","Uphill: turn the wheels away from the curb (left) and let the vehicle roll back a few inches so the wheel gently touches the curb."],["parking","Parking uphill or downhill where there is NO curb, turn your wheels:","To the right, toward the shoulder","To the left, toward the center","Straight ahead","With no curb, turn the wheels right so the vehicle rolls away from the center of the road if the brakes fail."],["parking","Besides setting the parking brake, what else should you do when parking on a hill?","Leave the vehicle in park (or in gear for a manual)","Leave it in neutral","Keep the wheels parallel to the road","Set the parking brake and leave the vehicle in park, or in gear for a manual transmission."],["parking","When parallel parked, your vehicle should be within how far of the curb?","18 inches","24 inches","36 inches","Straighten out so the vehicle is parallel and within 18 inches of the curb."],["parking","For parallel parking, look for a space at least how much longer than your vehicle?","3 feet","1 foot","6 feet","Find a space at least three feet longer than your vehicle, then back in at about a 45-degree angle."],["parking","Proper procedure for parallel parking:","Stop next to the vehicle in front of the space, then back in","Drive forward into the space","Stop next to the vehicle behind the space, then drive forward","Pull alongside the vehicle in front of the space (about 2 feet away), then back in at about 45 degrees."],["parking","A vehicle left on a freeway may be removed after more than:","4 hours","8 hours","24 hours","A vehicle stopped, parked, or left standing on a freeway for more than four hours may be removed."],["speed","California's Basic Speed Law means:","Never drive faster than is safe for current conditions","Always drive the posted limit","Match the speed of surrounding traffic","You may never drive faster than is safe for the current conditions, regardless of the posted limit."],["speed","Unless posted otherwise, the maximum speed on most California highways is:","65 mph","70 mph","55 mph","The maximum on most California highways is 65 mph unless otherwise posted."],["speed","Unless posted, the limit on a two-lane undivided highway (and when towing a trailer) is:","55 mph","65 mph","45 mph","55 mph on a two-lane undivided highway and for vehicles towing trailers."],["speed","Within 500 feet of a school while children are outside or crossing, the limit is:","25 mph (some zones as low as 15)","35 mph","20 mph","25 mph within 500 feet of a school while children are outside or crossing. Some school zones are as low as 15 mph."],["speed","Speed limit at a blind intersection:","15 mph","25 mph","10 mph","An intersection is blind if it has no stop signs at any corner and your view is blocked. The limit is 15 mph."],["speed","Speed limit in an alley:","15 mph","25 mph","5 mph","An alley is a road no wider than 25 feet used to reach rear or side entrances. The limit is 15 mph."],["speed","Within 100 feet of an uncontrolled railroad crossing where you cannot see the tracks for 400 feet both ways, the limit is:","15 mph","10 mph","25 mph","15 mph. You may go faster if the crossing is controlled by gates, a warning signal, or a flagman."],["speed","Unless posted, the limit in business or residential districts is:","25 mph","35 mph","30 mph","Business or residential districts: 25 mph unless otherwise posted."],["speed","In heavy rain or snow, if you cannot see farther than 100 feet, do not drive faster than:","30 mph","45 mph","15 mph","If you cannot see farther than 100 feet, it is not safe to drive faster than 30 mph."],["speed","On a wet road you should reduce your speed by:","5 to 10 mph","Half","20 mph","Wet road: reduce 5 to 10 mph. Packed snow: reduce by half. Ice: no more than 5 mph."],["speed","On packed snow, reduce your speed by:","Half","5 mph","10 mph","Packed snow: reduce your speed by half."],["speed","On ice, drive no faster than:","5 mph","15 mph","25 mph","Ice: reduce your speed to no more than 5 mph."],["speed","Passing a bus, streetcar, or trolley stopped at a safety zone, you may go no faster than:","10 mph","15 mph","25 mph","When a bus, streetcar, or trolley is stopped at a safety zone or traffic light, you may pass at no more than 10 mph."],["speed","While driving exactly the speed limit, you can still get a speeding ticket:","If road or weather conditions require a slower speed","Never; it is always legal","Only near a sharp curve","Basic Speed Law: driving faster than is safe for conditions can be cited even at or below the posted limit."],["speed","Neighborhood electric vehicles (NEVs/LSVs) are restricted from roads with limits above:","35 mph","25 mph","45 mph","NEVs and LSVs reach at most 25 mph and are restricted from roads where the limit is greater than 35 mph."],["speed","Slow-moving vehicles with an orange-and-red triangle usually travel at:","25 mph or less","35 mph or less","45 mph or less","Vehicles with the slow-moving vehicle emblem, such as road maintenance vehicles, usually travel at 25 mph or less."],["signs","A flashing red traffic light means:","Stop, then go when it is safe","Slow down and proceed with caution","The light is about to turn green","A flashing red light means STOP. After stopping, you may go when it is safe."],["signs","A flashing yellow traffic light means:","Slow down and proceed with caution; you need not stop","Stop, then proceed","Wait for a green arrow","Flashing yellow: proceed with caution. Slow down and be alert. You do not need to stop."],["signs","A solid yellow traffic light means:","Stop if you can do so safely; the light is about to turn red","Speed up to clear the intersection","Proceed with caution; you have the right-of-way","Solid yellow means caution, the light is about to turn red. Stop if you safely can; otherwise cross cautiously."],["signs","At a red arrow you:","May not turn; stay stopped until a green light or arrow","May turn after a full stop","May turn right only","A red arrow means STOP. Do not turn at a red arrow."],["signs","A flashing yellow arrow means:","You may turn after yielding to oncoming traffic; the turn is not protected","Your turn is protected","Stop and wait","Flashing yellow arrow: you can turn, but the turn is not protected. Yield to oncoming traffic."],["signs","A traffic light is not working. You should:","Stop as if there were STOP signs in all directions","Proceed if no one is coming","Yield only to vehicles on your left","Treat a dark signal as an all-way STOP, then proceed cautiously."],["signs","Your light turns green but a pedestrian is still in the crosswalk after DON'T WALK started flashing. You:","Wait until the pedestrian is out of your path","Honk and proceed","Proceed since the signal is green","Drivers must yield to pedestrians, even if the DON'T WALK light is flashing."],["signs","A five-sided (pentagon) sign means:","You are near a school","Railroad crossing ahead","Road work ahead","A 5-sided sign means you are near a school. Drive slowly and stop for children in the crosswalk."],["signs","A diamond-shaped sign:","Warns of specific road conditions and dangers ahead","Shows a regulation you must obey","Marks a school zone","Diamond-shaped signs warn of specific road conditions and dangers ahead."],["signs","A round sign or X-shaped (crossbuck) sign means:","A railroad crossing is ahead","An intersection is ahead","A hospital is ahead","You are approaching a railroad crossing. Look, listen, slow down, and prepare to stop."],["signs","At night, road reflectors shining red in your headlights mean:","You are driving the wrong way","A lane is ending","A sharp curve is ahead","If the road reflectors shine red, you are going the wrong way. Back out or turn around when safe."],["signs","Two sets of double solid yellow lines two or more feet apart:","Are a barrier; do not cross except at designated openings","Mark a carpool lane","Mark a center left-turn lane","They are considered a barrier. Do not drive on or over it, turn left, or U-turn across it except at designated openings."],["signs","A broken yellow line next to your lane means:","You may pass when it is safe","No passing","The lane is ending","A broken yellow line next to your lane means you may pass if it is safe."],["signs","Double solid white lines mean:","Never change lanes across them","You may pass with caution","Two-way traffic","Double solid white lines are a lane barrier (often for an HOV lane). Never change lanes over them."],["signs","A row of solid white triangles across the lane (yield line) points:","Toward approaching vehicles, showing where to yield or stop","In the direction of travel","Toward the curb","A yield line shows where to yield or stop. The triangles point toward approaching vehicles."],["signs","Which lane is the Number 1 Lane?","The far-left (fast) lane","The far-right lane","The center lane","The left (fast) lane is the Number 1 Lane; the lane to its right is Number 2, and so on."],["signs","How far may you drive in a two-way center left-turn lane?","No more than 200 feet","No more than 500 feet","Any distance","You may only drive for 200 feet in the center left turn lane. It is not a passing or travel lane."],["turns","You should signal at least how far before you turn?","100 feet","50 feet","200 feet","Signal at least 100 feet before you turn."],["turns","On a freeway, signal at least how long before changing lanes?","5 seconds","2 seconds","10 seconds","Signal at least five seconds before you change lanes on a freeway."],["turns","When exiting a highway, signal about:","5 seconds (about 400 feet) before the exit","100 feet before the exit","1 mile before the exit","When in the proper lane, signal five seconds (approximately 400 feet) before you exit."],["turns","To make a right turn where there is a bike lane, you:","Merge into the bike lane no more than 200 feet before the turn","Turn from your lane without entering the bike lane","Wait until the bike lane ends","You may drive in a bike lane within 200 feet of the turn. Check for bicyclists in your blind spots first."],["turns","May you turn right on a solid red light?","Yes, after a full stop, unless a NO TURN ON RED sign is posted","Only with a green arrow","Never","Turn right on red after a complete stop and yielding to pedestrians, unless NO TURN ON RED is posted."],["turns","A left turn against a red light is allowed only:","From a one-way street onto a one-way street","From any street after a full stop","From a two-way street onto a one-way street","Left on red is allowed only from a one-way street onto a one-way street, if no sign prohibits it."],["turns","A U-turn in a residential district is legal when:","No vehicles are approaching within 200 feet","No vehicles are within 100 feet","Never","You may U-turn in a residential district if no vehicles are approaching within 200 feet."],["turns","Where is a U-turn never allowed?","In front of a fire station","Across a single double-yellow line","At an intersection on a green light","Never U-turn in front of a fire station, on a one-way street, at a railroad crossing, or where you cannot see 200 feet each way."],["turns","Turning left from a one-way street onto a one-way street, start from:","The far-left lane","Any lane","The far-right lane","Start the turn from the far-left lane."],["turns","When making a right turn, end the turn in:","The lane closest to the right edge of the road","Any open lane","The lane closest to the center","Begin and end a right turn in the lane closest to the right edge. Do not swing wide."],["turns","While waiting to turn left, keep your front wheels:","Pointed straight ahead","Turned left","Turned right","If your wheels point left and you are hit from behind, you could be pushed into oncoming traffic."],["turns","You may not pass within how many feet of an intersection, bridge, tunnel, or railroad crossing?","100 feet","50 feet","500 feet","Do not pass within 100 feet of an intersection, bridge, tunnel, railroad crossing, or other hazardous area."],["turns","To pass safely, a hill or curve ahead should be at least:","One-third of a mile away","500 feet away","One mile away","To safely pass, the hill or curve should be at least one-third of a mile ahead."],["turns","When is it legal to drive off the paved road to pass?","Never","When the car ahead is turning left","On a two-lane road","Never drive off the paved or main-traveled part of the road to pass."],["turns","You may pass on the right when:","The driver ahead is turning left and you can pass safely","The driver ahead is slow on a two-lane road","The shoulder is wide","Pass on the right only on multilane roads, on one-way streets, or when the driver ahead is turning left."],["turns","To merge into traffic on a highway you need a gap of about:","A full block, about 300 feet","Half a block, about 150 feet","Two car lengths","You need half a block (about 150 feet) on city streets and a full block (about 300 feet) on the highway."],["turns","When entering a highway you should be driving:","At or near the speed of traffic","Slower than traffic","Faster than traffic","Be at or near the speed of traffic and merge when safe. Highway traffic has the right-of-way."],["turns","On a two-lane road where passing is unsafe, you must use a turnout to let traffic pass when:","5 or more vehicles are following you","3 or more vehicles are following you","Any vehicle is behind you","You must use a turnout when driving slowly with five or more vehicles following you."],["row","At an uncontrolled intersection, you and another vehicle arrive at the same time. Who goes first?","The vehicle on the right","The vehicle on the left","The larger vehicle","Give the right-of-way to the vehicle, pedestrian, or bicyclist on your right."],["row","At a T intersection without STOP or YIELD signs, who has the right-of-way?","Traffic on the through road","Traffic turning onto the through road","Whoever is turning left","Vehicles, bicyclists, and pedestrians on the through road have the right-of-way."],["row","Stopped at an intersection to turn left, you should:","Yield to any approaching vehicle close enough to be dangerous","Turn before oncoming traffic","Turn immediately if there are no pedestrians","When turning left, give the right-of-way to any pedestrian or approaching vehicle close enough to be dangerous."],["row","On a steep, narrow mountain road where neither car can pass, who has the right-of-way?","The vehicle facing uphill","The vehicle facing downhill","The larger vehicle","The vehicle facing uphill has the right-of-way; the downhill vehicle backs up until the other can pass."],["row","In a roundabout you should:","Yield to traffic already in it and travel counterclockwise","Stop inside it to let cars in","Travel clockwise","Slow down, yield to all traffic already in the roundabout, travel counterclockwise, and do not stop or pass."],["row","A blind pedestrian pulls in their white cane and steps back from the intersection. This usually means:","You may go","They are about to cross","You should honk","When a blind person pulls in their cane and steps away, it usually means you may go. Never honk at a blind person."],["row","A motorized wheelchair user has entered the crosswalk. You should:","Stay stopped until they have safely finished crossing","Go once they are past your lane","Take the right-of-way if they pause","People using wheelchairs are pedestrians. Stop and allow them to safely finish crossing."],["row","An emergency vehicle with siren and red lights approaches. You should:","Drive to the right edge of the road and stop until it passes","Stop in your lane immediately","Speed up to get out of the way","Yield: drive to the right edge and stop. If you are in an intersection, continue through, then pull right and stop."],["row","It is illegal to follow an emergency vehicle with siren or lights on within:","300 feet","100 feet","500 feet","It is against the law to follow within 300 feet of an emergency vehicle using its siren or flashing lights."],["row","When passing a bicyclist in the same lane, leave at least:","3 feet","2 feet","1 foot","Allow at least three feet. If you cannot, do not pass until three feet of clearance can be given."],["row","A school bus ahead is flashing yellow lights. You should:","Slow down and prepare to stop","Stop immediately","Pass carefully on the left","Flashing yellow means the bus is preparing to stop. Slow down and prepare to stop."],["row","A school bus is flashing red lights. You must:","Stop from either direction until children are across and the lights stop","Stop only if you are behind the bus","Slow to 10 mph and pass","Stop from either direction until the lights stop flashing. Fine up to $1,000 and possible 1-year suspension."],["row","You do NOT need to stop for a school bus with flashing red lights when:","It is on the other side of a divided or multilane highway (2+ lanes each way)","You are in a hurry and no children are visible","It is on a two-lane road","If the bus is on the other side of a divided or multilane highway, you do not need to stop."],["row","When must you obey a school crossing guard?","At all times","Only during school hours","Only when children are present","Obey the directions of school safety patrols and crossing guards at all times."],["row","When a train is coming, stop at least how far from the nearest track?","15 feet","5 feet","50 feet","When crossing devices or a person warns a train is coming, stop at least 15 feet from the nearest track."],["row","Traffic is heavy and you must cross railroad tracks before the next intersection. You should:","Wait until you can completely cross the tracks","Follow the car ahead onto the tracks","Wait on the tracks for the light","Never stop on the tracks. Do not start across unless you have room to completely cross."],["row","Your car stalls on the tracks and a train is coming. You should:","Get out and run diagonally toward the direction the train is coming from","Try to restart the engine","Run away in the direction the train is going","Exit immediately and run diagonally toward the direction the train is coming from, then call 911."],["row","Which vehicles must stop before crossing railroad tracks?","Buses, school buses, and vehicles with hazardous-materials placards","All pickup trucks","Motorcycles","Buses, school buses, and vehicles marked with a hazardous materials placard must stop before crossing."],["row","Which is true about large trucks?","They have large blind spots (No Zones)","They stop faster than cars","They are easier to maneuver than cars","Trucks have large blind spots. If you cannot see the truck's side mirrors, the driver cannot see you."],["row","At 55 mph a car can stop within about 300 feet. A large truck can take up to:","400 feet","300 feet","200 feet","A large vehicle at 55 mph can take up to 400 feet to stop. Do not cut in front and slow down."],["row","Which side should you pass a large truck on?","The left side","The right side","Either side","Always pass a large vehicle on the left side, then move ahead of it."],["row","Following a motorcycle, keep at least a:","3-second following distance","1-second following distance","2-car-length distance","Allow a three-second following distance. Never try to pass a motorcycle in your own lane."],["row","Is lane splitting by motorcycles legal in California?","Yes","No","Only on freeways at night","It is legal to share lanes with motorcycles (lane splitting)."],["row","Bicyclists under what age must wear a helmet?","Under 18","Under 16","Under 21","Bicyclists must wear a helmet if under 18 years old."],["row","At night a bicycle's front white lamp must be visible from:","300 feet","100 feet","500 feet","Front lamp visible from 300 feet; rear red reflector or light visible from 500 feet; pedal reflectors from 200 feet."],["row","Fines for traffic violations in a work zone can be:","$1,000 or more","$100","$250","Work-zone fines can be $1,000 or more. Fines double in construction zones when workers are present."],["row","Approaching a stopped tow truck or emergency vehicle with flashing amber lights, you must:","Move over and slow down","Stop behind it","Keep your speed and lane","Drivers must move over and slow down for stationary emergency vehicles, tow trucks, and road work vehicles with flashing lights."],["row","Towing a trailer on a road with 4+ lanes in your direction and no marked slow lane, you may drive in:","The two lanes closest to the right edge","Any lane","Only the far-left lane","When towing, use the far-right lane or a slow-vehicle lane; with 4+ lanes, only the two right-most lanes."],["safe","The three-second rule is used to:","Keep a safe following distance","Time a yellow light","Signal before a lane change","When the vehicle ahead passes a fixed point, count three seconds. Reaching it sooner means you are too close."],["safe","Scan the road at least how far ahead of your vehicle?","10 seconds","3 seconds","30 seconds","Keep your eyes moving and scan the road at least 10 seconds ahead."],["safe","Dim your high beams within how many feet of an oncoming vehicle?","500 feet","700 feet","900 feet","Dim to low beams within 500 feet of an oncoming vehicle and within 300 feet of a vehicle you are following."],["safe","Dim your high beams within how many feet of a vehicle you are following?","300 feet","100 feet","500 feet","Dim within 300 feet of a vehicle you are following."],["safe","Headlights must be on:","From 30 minutes after sunset until 30 minutes before sunrise","Only after full dark","From sunset to sunrise only","Also when it is too dark to see 1,000 feet, and whenever weather requires your windshield wipers."],["safe","Dust or smoke makes it hard to see other vehicles. Use:","Headlights","Parking lights","Emergency flashers only","Use headlights when clouds, dust, smoke, or fog prevent seeing other vehicles. Never drive with only parking lights."],["safe","Driving in fog or heavy smoke, use:","Low-beam headlights","High-beam headlights","Fog lights only","Use low beams. High beams reflect back and cause glare."],["safe","Use your horn on narrow mountain roads when you cannot see at least how far ahead?","200 feet","100 feet","500 feet","Alert oncoming traffic on narrow mountain roads where you cannot see at least 200 feet ahead."],["safe","If your car begins to skid on a slippery surface, you should:","Ease off the gas, do not brake, and steer in the direction of the skid","Brake hard","Steer opposite the skid","Slowly remove your foot from the accelerator, do not brake, steer in the direction of the skid, and seek dry pavement."],["safe","In a locked-wheel skid with four-wheel ABS, you should:","Apply firm pressure on the brake pedal","Pump the brakes","Release the brake completely","With four-wheel ABS, apply firm pressure on the brake pedal."],["safe","If your car starts to hydroplane:","Slow down gradually; do not brake","Brake firmly","Speed up to regain traction","Slow down gradually and do not use the brakes; sudden braking may cause loss of control."],["safe","On a hot day, when are roads most slippery once rain begins?","For the first several minutes","After a few hours of rain","Immediately after it stops","When it starts to rain the pavement can be very slippery, especially after dry, hot weather, because oil and dust haven't washed away."],["safe","If you have a tire blowout, you should:","Hold the wheel firmly and gradually release the accelerator","Brake hard immediately","Steer sharply to the shoulder","Hold the wheel with both hands, keep speed if safe, gradually release the accelerator, then slow and pull off when safe."],["safe","Your wheels drift off the pavement. First you should:","Grip the wheel firmly and take your foot off the gas","Jerk the wheel back onto the road","Brake hard","Grip firmly, ease off the gas, brake gently, check traffic, then carefully steer back."],["safe","A tailgater is following you. You should:","Merge right when safe and let them pass","Tap your brakes","Speed up","Maintain course and speed, then when safe merge right and let the tailgater pass."],["safe","Which of these is illegal while driving?","Wearing a headset or earplugs in both ears","Wearing one earbud","Using cruise control on residential streets","It is illegal to wear a headset or earplugs in both ears while driving."],["safe","Your phone rings and you have no hands-free device. You should:","Let it go to voicemail","Answer briefly","Answer only at a red light","Do not answer; let it go to voicemail. Adults may only use a phone in hands-free mode."],["safe","Sit at least how far from the steering-wheel airbag cover?","10 inches","6 inches","18 inches","Ride at least 10 inches from the airbag, measured from the center of the wheel to your breastbone."],["safe","It is illegal to leave a child unattended in a vehicle if the child is:","6 years old or younger","10 years old or younger","3 years old or younger","Illegal for a child six or younger, unless supervised by someone at least 12 years old."],["safe","Children under 8 years old or shorter than 4'9\" must ride:","In a child passenger restraint in a rear seat","In the front seat with a seat belt","In any seat with a lap belt","They must be secured in a child passenger restraint system in a rear seat, with limited exceptions."],["safe","Your vehicle breaks down on the freeway. Call for help by dialing:","511","411","311","Pull to the right shoulder and dial 511 or use a call box. Stay in the vehicle with your seat belt on."],["safe","Cargo extending more than 4 feet past the rear bumper must display:","A 12-inch red or fluorescent orange square flag","A white flag","Nothing during the day","Use a 12-inch red or fluorescent orange flag; at night, two red lights."],["safe","Which is an example of a safe driving practice?","Keep your eyes moving to scan your surroundings","Stare at the middle of the road","Use high beams in fog","Always keep your eyes moving and scan the road ahead."],["safe","Hand position for push/pull steering:","9 and 3, or 8 and 4 o'clock","10 and 2 o'clock","12 o'clock with one hand","Start with hands at 9 and 3 or 8 and 4, and do not cross hands over the middle of the wheel."],["dui","It is illegal to drive with a BAC of _____ or higher if you are 21 or older.","0.08%","0.10%","0.05%","0.08% or higher if you are over 21."],["dui","If you are under 21, it is illegal to drive with a BAC of:","0.01% or higher","0.05% or higher","0.08% or higher","0.01% or higher under 21, and at any age if on DUI probation."],["dui","The BAC limit for a commercial vehicle driver or someone driving passengers for hire is:","0.04%","0.08%","0.01%","0.04% or higher if driving a vehicle needing a commercial license, or driving passengers for hire."],["dui","You may carry an opened alcohol container:","In the trunk","In the glove box","Under the front seat","An open container must be in the trunk or where passengers do not sit. The glove box is illegal."],["dui","Refusing a chemical test when suspected of DUI results in:","Suspension or revocation for one year","A warning","A $100 fine only","If you refuse, DMV will suspend or revoke your driving privilege for one year."],["dui","After a DUI arrest, you may request a DMV hearing within:","10 days of the arrest","30 days","5 days","The officer may issue a 30-day temporary license; request a DMV hearing within 10 days of arrest."],["dui","How long do DUI convictions stay on your driver record?","10 years","3 years","7 years","All DUI convictions remain on your driver's record for 10 years."],["dui","Under 21, if a preliminary alcohol screening (PAS) shows a BAC of ___, the officer may require a breath or blood test.","0.05% or higher","0.08% or higher","0.10% or higher","If the PAS shows 0.05% or higher, the officer may require a breath or blood test."],["dui","A DUI conviction means DMV will suspend or revoke your license for:","One year, plus a DUI program and SR 22/SR 1P","30 days","Five years","One-year suspension or revocation; you must complete a DUI program and file SR 22/SR 1P. Jail up to six months."],["dui","Under 21 and caught with alcohol in the vehicle, your vehicle can be impounded for up to:","30 days","7 days","1 year","Law enforcement can impound the vehicle up to 30 days; the court may suspend your license for one year."],["dui","Under California DUI law, prescription and over-the-counter drugs:","Can still lead to a DUI if they impair you","Are always exempt","Are exempt with a doctor's note","The law does not distinguish illegal drugs from medications; any drug that impairs you counts."],["collide","Minimum liability insurance for injury or death of one person:","$30,000","$15,000","$50,000","Minimums: $30,000 one person, $60,000 more than one person, $15,000 property damage."],["collide","Minimum liability insurance for injury or death of more than one person:","$60,000","$30,000","$100,000","$60,000 for death or injury to more than one person."],["collide","Minimum property damage liability insurance:","$15,000","$5,000","$30,000","$15,000 for property damage."],["collide","You must file an SR 1 with DMV within 10 days if the collision caused:","More than $1,000 in damage, or any injury or death","Any damage at all","More than $5,000 in damage","Report to DMV within 10 days if damage exceeds $1,000 or anyone is injured (even minor) or killed. Applies on private property too."],["collide","If anyone is injured or killed, report to law enforcement within:","24 hours","10 days","48 hours","You must make a report to law enforcement within 24 hours if anyone is injured or killed."],["collide","Who files the SR 1 report with DMV?","Each driver, regardless of fault","Only the at-fault driver","The police","Each driver must file, whether or not they caused it. Law enforcement will not file it for you."],["collide","You hit a parked car and cannot find the owner. You must:","Leave a note with your name, phone number, and address, and report it to law enforcement","Drive away","Wait one hour","Securely attach a note with your name, phone number, and address, and report the collision to law enforcement."],["collide","In a collision without proper insurance, your license can be suspended for up to:","4 years","1 year","6 months","Up to four years regardless of fault; you may get it back in the last three years with SR 22/SR 1P."],["collide","One of the most common causes of collisions is:","Driver distractions","Better traffic flow","Paying attention","Common causes include distractions, unsafe speed, improper turns, and not following right-of-way rules."],["collide","An adult's license may be suspended for:","4 points in 12 months, 6 in 24, or 8 in 36","3 points in 12 months","10 points in 5 years","Negligent operator thresholds: 4 points in 12 months, 6 in 24 months, or 8 in 36 months."],["collide","How often may you attend traffic violator school to keep a one-point ticket off your insurance record?","Once in any 18-month period","Once a year","Once every 3 years","Traffic violator school is available once in any 18-month period."],["collide","Traffic convictions and collisions stay on your record for:","36 months or longer","12 months","6 months","They stay on your record for 36 months or longer, depending on the conviction."],["collide","Evading police where someone is seriously injured can bring:","Up to 7 years in state prison","A fine under $1,000","An anger-management class","Causing serious bodily injury during a pursuit: up to seven years in state prison or up to one year in county jail."],["collide","If an unlicensed person is caught driving your vehicle, it may be impounded for:","30 days","7 days","90 days","Your vehicle may be impounded for 30 days."],["collide","During a traffic stop, you should first:","Turn on your right signal and move fully onto the right shoulder","Stop in your lane","Get out of the vehicle","Signal right, pull fully onto the right shoulder (even from an HOV lane), turn off the radio, stay inside, hands visible."],["license","After you move, you must notify DMV of your new address within:","10 days","30 days","5 days","Notify DMV within ten days. You do not automatically get a new license card."],["license","After selling or transferring your vehicle, notify DMV within:","5 days","10 days","30 days","Complete a Notice of Transfer and Release of Liability within five days."],["license","When you buy a vehicle, you have how long to transfer ownership?","10 days","5 days","30 days","You have 10 days to transfer ownership into your name."],["license","New California residents must register their out-of-state vehicle within:","20 days","10 days","60 days","Register within 20 days of becoming a resident or getting a job in California."],["license","How many tries do you get to pass the knowledge test before reapplying?","3","2","5","You are allowed three attempts before you must reapply. No aids (handbook, phone) are allowed."],["license","A provisional (under 18) driver may not drive during the first 12 months between:","11 p.m. and 5 a.m.","10 p.m. and 6 a.m.","Midnight and 6 a.m.","No driving 11 p.m. to 5 a.m., and no passengers under 20 unless a licensed driver 25+ rides along."],["license","Teens must practice at least how many supervised hours before the drive test?","50 hours, 10 at night","30 hours, 5 at night","100 hours, 20 at night","At least 50 hours with a California-licensed driver 25 or older; ten hours must be at night."],["license","Minimum age to apply for an instruction permit:","15 and a half","15","16","Under-18 applicants must be at least 15½ and complete driver education."],["license","An adult with a permit may practice with a California-licensed driver who is at least:","18 years old","21 years old","25 years old","Practice with a licensed driver at least 18 (25 for minors) who can take control of the vehicle."],["license","Drivers 70 or older at license expiration must:","Renew in person and pass a vision test","Retake the drive test","Renew online only","At 70+, renew in person and pass a vision test; other exams may be required."],["license","For the drive-test vehicle, the horn must be audible from at least:","200 feet","100 feet","500 feet","Horn must work and be heard from at least 200 feet; tires need at least 1/32-inch tread; no donut spare."],["license","How much time do you have to request a DMV administrative hearing after a notice of action?","10 days from service or 14 days from mailing","30 days","1 year","Request within 10 days of being served or 14 days from the date the notice is mailed."]],"cheat":[{"h":"Distances","cols":["Rule","Number"],"rows":[["No parking near a fire hydrant or fire station driveway","15 ft"],["No parking near a crosswalk (marked or unmarked)","20 ft"],["…where the crosswalk has a curb extension","15 ft"],["No parking near a disabled sidewalk ramp","3 ft"],["Parallel park: space longer than car / distance from curb","3 ft / 18 in"],["Stop from nearest railroad track when a train is coming","15 ft"],["Don't follow an emergency vehicle with siren/lights","300 ft"],["Signal before a turn","100 ft"],["No passing near intersection, bridge, tunnel, RR crossing","100 ft"],["Hill or curve must be at least this far ahead to pass","1/3 mile"],["Max distance in center left-turn lane; enter bike lane before turn","200 ft"],["Residential U-turn: no cars approaching within; must see each way","200 ft"],["Dim high beams: oncoming / following","500 ft / 300 ft"],["Headlights on when you can't see this far","1,000 ft"],["Honk on mountain road when you can't see ahead","200 ft"],["Passing a bicyclist","3 ft"],["Merge gap: city / highway","150 ft / 300 ft"],["Stopping distance at 55 mph: car / large truck","300 ft / up to 400 ft"],["Sit from the airbag cover","10 in"],["Cargo overhang that needs a 12-inch red/orange flag","4 ft"]]},{"h":"Speed limits","cols":["Where","Limit"],"rows":[["Most California highways (unless posted)","65 mph"],["Two-lane undivided highway; towing a trailer","55 mph"],["Within 100 ft visibility in heavy rain/snow","30 mph max"],["Business or residential district (unless posted)","25 mph"],["Within 500 ft of a school with children present","25 mph (some 15)"],["Blind intersection; alley; RR crossing within 100 ft w/o 400 ft view","15 mph"],["Passing a bus/streetcar stopped at a safety zone","10 mph"],["Ice","5 mph max"],["Wet road / packed snow","−5 to 10 mph / half"],["NEVs top speed / banned on roads above","25 / 35 mph"]]},{"h":"Curb colors","cols":["Curb","Meaning"],"rows":[["Red","No stopping, standing, or parking (buses may stop in bus-marked red zones)"],["White","Stop only to pick up or drop off passengers"],["Green","Limited-time parking (posted or painted)"],["Yellow","Load/unload passengers and freight; stay within posted time"],["Blue","Disabled placard or plate only"]]},{"h":"Alcohol limits (BAC)","cols":["Driver","Illegal at or above"],"rows":[["21 and older","0.08%"],["Under 21","0.01%"],["On DUI probation (any age)","0.01%"],["Commercial vehicle, or passengers for hire","0.04%"],["Under 21: PAS result that can trigger a breath/blood test","0.05%"]]},{"h":"Deadlines, insurance, points","cols":["Rule","Number"],"rows":[["Report collision to law enforcement if injury or death","24 hours"],["File SR 1 with DMV (> $1,000 damage or any injury/death)","10 days"],["Notify DMV of address change","10 days"],["Notify DMV after selling a vehicle","5 days"],["Transfer ownership after buying","10 days"],["Register an out-of-state vehicle as a new resident","20 days"],["DUI: temporary license / request DMV hearing","30 days / 10 days"],["Refusing a chemical test; DUI conviction suspension","1 year"],["DUI stays on record","10 years"],["Minimum liability insurance","$30k / $60k / $15k"],["Uninsured in a collision: suspension up to","4 years"],["Negligent-driver points","4 in 12 · 6 in 24 · 8 in 36 mo"],["Traffic violator school","Once per 18 months"],["Following distance / scan ahead","3 sec / 10 sec"],["Signal before freeway lane change / exit","5 sec (exit ≈ 400 ft)"],["Unattended child age limit / minimum supervisor age","6 or younger / 12"],["School bus red lights: fine up to","$1,000"],["Teen permit age / license age / permit held","15½ / 16 / 6 months"],["Teen practice / at night","50 hrs / 10 hrs"],["Provisional curfew (first 12 months)","11 p.m.–5 a.m."],["Knowledge test attempts per application","3"]]}]}</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("data").textContent);
+  var CATS = DATA.cats;
+  var ITEMS = DATA.raw.map(function (r, i) { return { id: i, c: r[0], q: r[1], a: [r[2], r[3], r[4]], e: r[5] }; });
+  var KEY = "caDmvKit.v1";
+  var TKEY = "caDmvKit.theme";
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function catLabel(c) { for (var i = 0; i < CATS.length; i++) { if (CATS[i].id === c) return CATS[i].label; } return c; }
+  function catCount(c) { return ITEMS.filter(function (x) { return x.c === c; }).length; }
+
+  // ---------- persistence ----------
+  var store = { ok: false };
+  try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); store.ok = true; } catch (e) { store.ok = false; }
+  function loadProgress() {
+    if (!store.ok) return { marks: {}, missed: [] };
+    try {
+      var p = JSON.parse(localStorage.getItem(KEY) || "{}");
+      var marks = (p && typeof p.marks === "object" && p.marks) ? p.marks : {};
+      var missed = (p && Array.isArray(p.missed)) ? p.missed.filter(function (x) { return Number.isInteger(x) && x >= 0 && x < ITEMS.length; }) : [];
+      return { marks: marks, missed: missed };
+    } catch (e) { return { marks: {}, missed: [] }; }
+  }
+  function saveProgress() {
+    if (!store.ok) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ marks: state.marks, missed: state.missed })); } catch (e) {}
+  }
+
+  var saved = loadProgress();
+  var state = {
+    mode: "cards",
+    marks: saved.marks,       // id -> "know" | "again"
+    missed: saved.missed,     // ids missed in quizzes
+    // flashcards
+    fCat: "all", onlyAgain: false, order: ITEMS.map(function (x) { return x.id; }), idx: 0, flipped: false,
+    // quiz
+    kind: "exam", qCat: "parking", qLen: "10", phase: "setup",
+    qs: [], qi: 0, picked: null, answers: [], runKind: "exam"
+  };
+
+  $("nAll").textContent = ITEMS.length;
+  $("subtitle").textContent = ITEMS.length + " questions drawn from the California Driver's Handbook (DL 600, Rev. 6/2025), as flashcards, a practice exam, and a cheat sheet.";
+  $("persistNote").textContent = store.ok ? "Flashcard marks and missed quiz questions are saved in this browser (localStorage) and kept after you close it. " : "This browser is blocking local storage, so progress will not be saved after you close the page. ";
+
+  // ---------- theme ----------
+  function currentTheme() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t === "light" || t === "dark") return t;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function renderThemeBtn() { $("themeBtn").textContent = currentTheme() === "dark" ? "Light mode" : "Dark mode"; }
+  $("themeBtn").addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(TKEY, next); } catch (e) {}
+    renderThemeBtn();
+  });
+  renderThemeBtn();
+
+  $("resetBtn").addEventListener("click", function () {
+    if (!window.confirm("Clear all flashcard marks and missed quiz questions saved in this browser?")) return;
+    state.marks = {}; state.missed = [];
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    state.idx = 0; state.flipped = false;
+    renderCards(); renderSetup();
+  });
+
+  // ---------- mode tabs ----------
+  function setMode(m) {
+    state.mode = m;
+    ["cards", "quiz", "cheat"].forEach(function (x) {
+      $("view-" + x).classList.toggle("hidden", x !== m);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
+      b.setAttribute("aria-selected", b.getAttribute("data-mode") === m ? "true" : "false");
+    });
+    $("note").classList.toggle("hidden", m === "cheat");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
+    b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
+  });
+
+  // ---------- flashcards ----------
+  var catSelect = $("fCat");
+  [{ id: "all", label: "All categories (" + ITEMS.length + ")" }].concat(CATS).forEach(function (c) {
+    var o = document.createElement("option");
+    o.value = c.id;
+    o.textContent = c.id === "all" ? c.label : c.label + " (" + catCount(c.id) + ")";
+    catSelect.appendChild(o);
+  });
+  function deck() {
+    return state.order.map(function (id) { return ITEMS[id]; }).filter(function (it) {
+      return (state.fCat === "all" || it.c === state.fCat) && (!state.onlyAgain || state.marks[it.id] === "again");
+    });
+  }
+  function go(d) {
+    var dk = deck(); if (!dk.length) return;
+    var cur = Math.min(state.idx, dk.length - 1);
+    state.idx = (cur + d + dk.length) % dk.length;
+    state.flipped = false;
+    renderCards();
+  }
+  function mark(m) {
+    var dk = deck(); if (!dk.length) return;
+    var cur = Math.min(state.idx, dk.length - 1);
+    var card = dk[cur];
+    state.marks[card.id] = m;
+    saveProgress();
+    if (!state.onlyAgain || m === "again") state.idx = (cur + 1) % dk.length;
+    state.flipped = false;
+    renderCards(); renderSetup();
+  }
+  function renderCards() {
+    var dk = deck();
+    var empty = dk.length === 0;
+    var cur = empty ? 0 : Math.min(state.idx, dk.length - 1);
+    var card = dk[cur];
+    var known = dk.filter(function (it) { return state.marks[it.id] === "know"; }).length;
+    var again = dk.filter(function (it) { return state.marks[it.id] === "again"; }).length;
+    $("fPos").textContent = empty ? "No cards" : "Card " + (cur + 1) + " of " + dk.length;
+    $("fStats").textContent = "Known " + known + " \u00b7 Study again " + again + " \u00b7 Unmarked " + (dk.length - known - again);
+    $("fBar").style.width = (empty ? 0 : Math.round(known / dk.length * 100)) + "%";
+    var flip = $("flip");
+    flip.classList.toggle("back", state.flipped && !empty);
+    if (empty) {
+      $("cCat").textContent = ""; $("cState").textContent = "";
+      $("cBody").innerHTML = '<div class="ex">No cards are marked &ldquo;Study again&rdquo; in this category yet. Turn off the filter to keep studying.</div>';
+      $("cHint").textContent = "";
+    } else {
+      $("cCat").textContent = catLabel(card.c);
+      $("cState").textContent = (state.flipped ? "Answer" : "Question") + (state.marks[card.id] ? " \u00b7 " + (state.marks[card.id] === "know" ? "Known" : "Study again") : "");
+      $("cBody").innerHTML = state.flipped
+        ? '<div class="a">' + esc(card.a[0]) + '</div><div class="ex" style="margin-top:10px">' + esc(card.e) + "</div>"
+        : '<div class="q">' + esc(card.q) + "</div>";
+      $("cHint").textContent = state.flipped ? "Click to see the question" : "Click to reveal the answer";
+    }
+    $("fFlip").textContent = state.flipped ? "Show question" : "Flip";
+    ["fPrev", "fNext", "fFlip", "fKnow", "fAgain"].forEach(function (id) { $(id).disabled = empty; });
+  }
+  function toggleFlip() { if (!deck().length) return; state.flipped = !state.flipped; renderCards(); }
+  $("flip").addEventListener("click", toggleFlip);
+  $("fFlip").addEventListener("click", toggleFlip);
+  $("fPrev").addEventListener("click", function () { go(-1); });
+  $("fNext").addEventListener("click", function () { go(1); });
+  $("fKnow").addEventListener("click", function () { mark("know"); });
+  $("fAgain").addEventListener("click", function () { mark("again"); });
+  $("fShuffle").addEventListener("click", function () { state.order = shuffle(ITEMS.map(function (x) { return x.id; })); state.idx = 0; state.flipped = false; renderCards(); });
+  $("fReset").addEventListener("click", function () { state.marks = {}; saveProgress(); state.idx = 0; state.flipped = false; renderCards(); });
+  catSelect.addEventListener("change", function () { state.fCat = catSelect.value; state.idx = 0; state.flipped = false; renderCards(); });
+  $("onlyAgain").addEventListener("change", function () { state.onlyAgain = $("onlyAgain").checked; state.idx = 0; state.flipped = false; renderCards(); });
+
+  // ---------- quiz ----------
+  function launch(ids, k) {
+    state.qs = ids.map(function (id) { return { id: id, order: shuffle([0, 1, 2]) }; });
+    state.qi = 0; state.picked = null; state.answers = []; state.runKind = k; state.phase = "run";
+    renderQuiz();
+  }
+  function renderSetup() {
+    Array.prototype.forEach.call(document.querySelectorAll("#kindSeg button"), function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-kind") === state.kind ? "true" : "false");
+    });
+    $("missedCount").textContent = state.missed.length;
+    var info = $("kindInfo");
+    if (state.kind === "exam") {
+      info.innerHTML = '<p style="margin:0">36 random questions from the whole bank. Pass mark: 30 correct (the adult, 18+ format; under-18 applicants get 46 questions and need 38).</p>';
+    } else if (state.kind === "category") {
+      var opts = CATS.map(function (c) { return '<option value="' + c.id + '"' + (c.id === state.qCat ? " selected" : "") + ">" + esc(c.label) + " (" + catCount(c.id) + ")</option>"; }).join("");
+      var seg = ["10", "20", "all"].map(function (v) { return '<button type="button" data-len="' + v + '" aria-pressed="' + (state.qLen === v) + '">' + (v === "all" ? "All" : v) + "</button>"; }).join("");
+      info.innerHTML = '<div class="row"><div class="grow"><label class="lbl" for="qCat">Category</label><select id="qCat">' + opts + '</select></div><div class="seg">' + seg + "</div></div>";
+      $("qCat").addEventListener("change", function () { state.qCat = $("qCat").value; });
+      Array.prototype.forEach.call(info.querySelectorAll("[data-len]"), function (b) {
+        b.addEventListener("click", function () { state.qLen = b.getAttribute("data-len"); renderSetup(); });
+      });
+    } else {
+      info.innerHTML = '<p style="margin:0">' + (state.missed.length === 0
+        ? "Nothing missed yet. Questions you get wrong in any quiz land here, and drop off once you answer them right in this mode."
+        : state.missed.length + " missed question" + (state.missed.length === 1 ? "" : "s") + " ready. Answering one correctly here removes it from the list.") + "</p>";
+    }
+    $("qStart").disabled = state.kind === "missed" && state.missed.length === 0;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#kindSeg button"), function (b) {
+    b.addEventListener("click", function () { state.kind = b.getAttribute("data-kind"); renderSetup(); });
+  });
+  $("qStart").addEventListener("click", function () {
+    if (state.kind === "exam") {
+      launch(shuffle(ITEMS.map(function (x) { return x.id; })).slice(0, 36), "exam");
+    } else if (state.kind === "category") {
+      var pool = shuffle(ITEMS.filter(function (x) { return x.c === state.qCat; }).map(function (x) { return x.id; }));
+      launch(state.qLen === "all" ? pool : pool.slice(0, Number(state.qLen)), "category");
+    } else if (state.missed.length) {
+      launch(shuffle(state.missed.slice()), "missed");
+    }
+  });
+
+  function correctSoFar() { return state.answers.filter(function (a) { return a.ok; }).length; }
+  function passNeed() { return state.runKind === "exam" ? 30 : Math.ceil(state.qs.length * 0.83); }
+
+  function pick(choice) {
+    if (state.phase !== "run" || state.picked !== null || !state.qs.length) return;
+    var cur = state.qs[state.qi];
+    var ok = cur.order[choice] === 0;
+    state.picked = choice;
+    state.answers.push({ id: cur.id, ok: ok });
+    if (!ok) { if (state.missed.indexOf(cur.id) < 0) state.missed.push(cur.id); }
+    else if (state.runKind === "missed") { state.missed = state.missed.filter(function (x) { return x !== cur.id; }); }
+    saveProgress();
+    renderRun(); renderSetup();
+  }
+  function next() {
+    if (state.picked === null) return;
+    if (state.qi + 1 < state.qs.length) { state.qi++; state.picked = null; renderRun(); }
+    else { state.phase = "done"; renderQuiz(); }
+  }
+  function renderRun() {
+    var cur = state.qs[state.qi];
+    if (!cur) return;
+    var item = ITEMS[cur.id];
+    var answered = state.picked !== null;
+    $("rTitle").textContent = state.runKind === "exam" ? "Practice exam" : state.runKind === "missed" ? "Missed-question review" : catLabel(state.qCat) + " quiz";
+    $("rPos").textContent = "Question " + (state.qi + 1) + " of " + state.qs.length + " \u00b7 " + catLabel(item.c);
+    var cs = correctSoFar();
+    $("rScore").textContent = cs + " correct \u00b7 " + (state.answers.length - cs) + " wrong \u00b7 need " + passNeed() + " to pass";
+    $("rBar").style.width = Math.round((state.qi + (answered ? 1 : 0)) / state.qs.length * 100) + "%";
+    $("rQ").textContent = item.q;
+    var box = $("rChoices");
+    box.innerHTML = "";
+    cur.order.forEach(function (src, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      var isRight = src === 0;
+      if (answered) {
+        if (isRight) b.classList.add("right");
+        else if (state.picked === i) b.classList.add("wrong");
+        else b.classList.add("dim");
+        b.disabled = true;
+      }
+      b.innerHTML = '<span class="n">' + (i + 1) + "</span><span>" + esc(item.a[src]) + "</span>";
+      b.addEventListener("click", function () { pick(i); });
+      box.appendChild(b);
+    });
+    var fb = $("rFeedback");
+    if (answered) {
+      var wasRight = cur.order[state.picked] === 0;
+      fb.innerHTML = '<div><span class="badge ' + (wasRight ? "ok" : "bad") + '">' + (wasRight ? "Correct" : "Incorrect: " + esc(item.a[0])) + '</span></div><p style="margin:8px 0 0">' + esc(item.e) + "</p>";
+    } else { fb.innerHTML = ""; }
+    $("rNext").disabled = !answered;
+    $("rNext").textContent = state.qi + 1 < state.qs.length ? "Next question \u2192" : "See results";
+  }
+  function renderDone() {
+    var total = state.answers.length;
+    var right = correctSoFar();
+    var pct = total === 0 ? 0 : Math.round(right / total * 100);
+    var need = passNeed();
+    $("dSummary").textContent = "You scored " + right + " of " + total + " (" + pct + "%). Passing needs " + need + " of " + total + ".";
+    $("dBadge").innerHTML = '<span class="badge ' + (right >= need ? "ok" : "bad") + '">' + (right >= need ? "Pass" : "Below passing") + "</span>";
+    var rows = CATS.map(function (c) {
+      var rs = state.answers.filter(function (a) { return ITEMS[a.id].c === c.id; });
+      return { label: c.label, ok: rs.filter(function (a) { return a.ok; }).length, n: rs.length };
+    }).filter(function (r) { return r.n > 0; });
+    $("dTable").innerHTML = '<thead><tr><th>Category</th><th class="num">Correct</th><th class="num">Asked</th><th class="num">Score</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        var p = Math.round(r.ok / r.n * 100);
+        return "<tr><td>" + esc(r.label) + '</td><td class="num">' + r.ok + '</td><td class="num">' + r.n + '</td><td class="num ' + (r.ok / r.n >= 0.83 ? "ok-t" : "bad-t") + '">' + p + "%</td></tr>";
+      }).join("") + "</tbody>";
+    var wrong = state.answers.filter(function (a) { return !a.ok; });
+    $("dReview").innerHTML = wrong.length ? '<li><div class="m">Missed this round</div></li>' + wrong.map(function (a) {
+      var it = ITEMS[a.id];
+      return '<li><div class="m">' + esc(catLabel(it.c)) + '</div><div class="t">' + esc(it.q) + '</div><div class="d">Answer: ' + esc(it.a[0]) + ". " + esc(it.e) + "</div></li>";
+    }).join("") : "";
+    $("dMissed").textContent = "Practice missed (" + state.missed.length + ")";
+    $("dMissed").disabled = state.missed.length === 0;
+  }
+  function renderQuiz() {
+    $("qSetup").classList.toggle("hidden", state.phase !== "setup");
+    $("qRun").classList.toggle("hidden", state.phase !== "run");
+    $("qDone").classList.toggle("hidden", state.phase !== "done");
+    if (state.phase === "setup") renderSetup();
+    if (state.phase === "run") renderRun();
+    if (state.phase === "done") renderDone();
+  }
+  $("rNext").addEventListener("click", next);
+  $("rQuit").addEventListener("click", function () { state.phase = "setup"; renderQuiz(); });
+  $("dRetry").addEventListener("click", function () { launch(shuffle(state.qs.map(function (q) { return q.id; })), state.runKind); });
+  $("dMissed").addEventListener("click", function () { if (state.missed.length) launch(shuffle(state.missed.slice()), "missed"); });
+  $("dExam").addEventListener("click", function () { launch(shuffle(ITEMS.map(function (x) { return x.id; })).slice(0, 36), "exam"); });
+  $("dSetup").addEventListener("click", function () { state.phase = "setup"; renderQuiz(); });
+
+  // ---------- cheat sheet ----------
+  function renderCheat() {
+    var html = "";
+    var dots = { Red: "#dc2626", White: "#ffffff", Green: "#16a34a", Yellow: "#eab308", Blue: "#2563eb" };
+    DATA.cheat.forEach(function (t) {
+      var isCurb = t.h === "Curb colors";
+      html += '<div class="card"><h2>' + esc(t.h) + '</h2><div style="overflow-x:auto"><table><thead><tr>' +
+        t.cols.map(function (c, i) { return '<th class="' + (i === 1 && !isCurb ? "num" : "") + '">' + esc(c) + "</th>"; }).join("") +
+        "</tr></thead><tbody>" +
+        t.rows.map(function (r) {
+          var first = isCurb ? '<span style="display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--border2);background:' + (dots[r[0]] || "transparent") + ';vertical-align:-2px;margin-right:8px"></span>' + esc(r[0]) : esc(r[0]);
+          return "<tr><td>" + first + '</td><td class="' + (isCurb ? "" : "num") + '">' + esc(r[1]) + "</td></tr>";
+        }).join("") +
+        "</tbody></table></div></div>";
+    });
+    $("view-cheat").innerHTML = html;
+  }
+  renderCheat();
+
+  // ---------- keyboard ----------
+  document.addEventListener("keydown", function (e) {
+    var el = e.target;
+    var tag = el && el.tagName ? el.tagName : "";
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (state.mode === "cards") {
+      if (k === " " || k === "Spacebar" || k === "f") { e.preventDefault(); if (el && el.blur && el !== document.body) el.blur(); toggleFlip(); }
+      else if (k === "ArrowRight") { e.preventDefault(); go(1); }
+      else if (k === "ArrowLeft") { e.preventDefault(); go(-1); }
+      else if (k === "k") { mark("know"); }
+      else if (k === "a") { mark("again"); }
+    } else if (state.mode === "quiz" && state.phase === "run") {
+      if (k === "1" || k === "2" || k === "3") { pick(Number(k) - 1); }
+      else if (k === "ArrowRight" || (k === "Enter" && tag !== "BUTTON")) { e.preventDefault(); next(); }
+    }
+  });
+
+  // Release focus from flashcard controls after use so Space/Enter/K/A act on the card, not the last-clicked control.
+  ["fPrev", "fFlip", "fNext", "fKnow", "fAgain", "fShuffle", "fReset", "onlyAgain", "fCat", "resetBtn", "themeBtn"].forEach(function (id) {
+    var node = $(id); if (!node) return;
+    node.addEventListener(node.tagName === "BUTTON" ? "click" : "change", function () { setTimeout(function () { node.blur(); }, 0); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) { b.addEventListener("click", function () { b.blur(); }); });
+  setMode("cards");
+  renderCards();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
