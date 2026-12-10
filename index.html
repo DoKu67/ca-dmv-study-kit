@@ -103,6 +103,30 @@ footer a{color:var(--muted)}
 .seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
 .seg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cnt{border:1px solid var(--border);background:var(--surface2);border-radius:12px;padding:10px 8px;text-align:center}
+.cnt .v{font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.cnt .l{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:2px}
+.cnt-new .v{color:var(--accent)}
+.cnt-learn .v{color:var(--bad)}
+.cnt-due .v{color:var(--ok)}
+.cnt-mast .v{color:var(--muted)}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.rate.hidden{display:none!important}
+.rbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:11px;border:1px solid transparent;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.rbtn .ri{font-size:13px;font-weight:500;opacity:.92}
+.rbtn:hover{filter:brightness(1.08)}
+.rbtn:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px}
+.rbtn.r1{background:#b91c1c}
+.rbtn.r2{background:#475569;border-color:var(--border2)}
+.rbtn.r3{background:#15803d}
+.rbtn.r4{background:#1d4ed8}
+:root[data-theme="dark"] .rbtn.r1{background:#dc2626}
+:root[data-theme="dark"] .rbtn.r2{background:#52627a;border-color:#6b7b95}
+:root[data-theme="dark"] .rbtn.r4{background:#2563eb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rbtn.r1{background:#dc2626}:root:not([data-theme="light"]) .rbtn.r2{background:#52627a;border-color:#6b7b95}:root:not([data-theme="light"]) .rbtn.r4{background:#2563eb}}
+.caught{font-size:24px;font-weight:700;color:var(--ok)}
+@media (max-width:600px){.counters{grid-template-columns:repeat(2,1fr)}.rate{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:600px){.wrap{padding:16px 12px 48px}.flip{min-height:220px;padding:20px}.flip .q{font-size:20px}.flip .a{font-size:22px}h1{font-size:22px}}
 </style>
 </head>
@@ -128,14 +152,25 @@ footer a{color:var(--muted)}
   <!-- FLASHCARDS -->
   <section id="view-cards">
     <div class="card">
-      <h2>Flashcards</h2>
-      <p class="cap">Click the card or press <span class="kbd">Space</span> to flip. <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> move, <span class="kbd">K</span> Know it, <span class="kbd">A</span> Study again. Your marks are saved in this browser.</p>
+      <div class="row mid" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <h2>Flashcards</h2>
+          <p class="cap" id="cardsCap" style="margin-bottom:10px"></p>
+        </div>
+        <div class="seg" id="fModeSeg">
+          <button type="button" data-fmode="anki">Anki review</button>
+          <button type="button" data-fmode="browse">Browse all</button>
+        </div>
+      </div>
       <div class="row">
         <div class="grow">
           <label class="lbl" for="fCat">Category</label>
           <select id="fCat"></select>
         </div>
-        <label class="switch"><input type="checkbox" id="onlyAgain"> Only &ldquo;Study again&rdquo; cards</label>
+      </div>
+      <div id="ankiOnly">
+        <div class="counters" id="counters" style="margin-top:16px"></div>
+        <p class="cap" id="cntNote" style="margin:8px 0 0"></p>
       </div>
       <div class="meta" style="margin-top:16px"><span id="fPos"></span><span id="fStats"></span></div>
       <div class="bar ok"><div id="fBar" style="width:0%"></div></div>
@@ -144,14 +179,27 @@ footer a{color:var(--muted)}
         <div id="cBody"></div>
         <div class="meta" style="margin:0;color:var(--faint)"><span id="cHint"></span></div>
       </div>
-      <div class="row" style="margin-top:16px">
+      <div id="ankiBar">
+        <div class="row hidden" id="showRow" style="margin-top:16px">
+          <button class="btn primary" id="aShow" type="button">Show answer (Space)</button>
+        </div>
+        <div class="rate hidden" id="rateRow">
+          <button class="rbtn r1" type="button" data-rate="1"><span class="rl">1 &middot; Again</span><span class="ri" id="ri1"></span></button>
+          <button class="rbtn r2" type="button" data-rate="2"><span class="rl">2 &middot; Hard</span><span class="ri" id="ri2"></span></button>
+          <button class="rbtn r3" type="button" data-rate="3"><span class="rl">3 &middot; Good</span><span class="ri" id="ri3"></span></button>
+          <button class="rbtn r4" type="button" data-rate="4"><span class="rl">4 &middot; Easy</span><span class="ri" id="ri4"></span></button>
+        </div>
+        <div class="row hidden" id="caughtBar" style="margin-top:16px">
+          <button class="btn primary" id="aMoreNew" type="button">Study more new cards</button>
+          <button class="btn" id="aAhead" type="button">Practice ahead (soonest due)</button>
+          <button class="btn" id="aBrowse" type="button">Browse all</button>
+        </div>
+      </div>
+      <div class="row hidden" id="browseBar" style="margin-top:16px">
         <button class="btn" id="fPrev" type="button">&larr; Prev</button>
         <button class="btn" id="fFlip" type="button">Flip</button>
         <button class="btn" id="fNext" type="button">Next &rarr;</button>
-        <button class="btn primary" id="fKnow" type="button">Know it (K)</button>
-        <button class="btn" id="fAgain" type="button">Study again (A)</button>
         <button class="btn" id="fShuffle" type="button">Shuffle</button>
-        <button class="btn" id="fReset" type="button">Reset marks</button>
       </div>
     </div>
   </section>
@@ -164,9 +212,12 @@ footer a{color:var(--muted)}
       <div class="seg" id="kindSeg">
         <button type="button" data-kind="exam">Practice exam (36)</button>
         <button type="button" data-kind="category">By category</button>
+        <button type="button" data-kind="smart">Smart review (due &amp; weakest)</button>
         <button type="button" data-kind="missed">Missed questions <span class="count" id="missedCount">0</span></button>
       </div>
       <div id="kindInfo" style="margin-top:16px"></div>
+      <label class="switch" style="margin-top:8px"><input type="checkbox" id="quizSrs"> Update my spaced-repetition schedule from quiz answers</label>
+      <p class="cap" id="quizSrsCap" style="margin:0 0 4px;font-size:13px"></p>
       <div class="row" style="margin-top:12px">
         <button class="btn primary" id="qStart" type="button">Start quiz</button>
       </div>
@@ -220,8 +271,19 @@ footer a{color:var(--muted)}
   var DATA = JSON.parse(document.getElementById("data").textContent);
   var CATS = DATA.cats;
   var ITEMS = DATA.raw.map(function (r, i) { return { id: i, c: r[0], q: r[1], a: [r[2], r[3], r[4]], e: r[5] }; });
-  var KEY = "caDmvKit.v1";
-  var TKEY = "caDmvKit.theme";
+  var KEY1 = "caDmvKit.v1", KEY = "caDmvKit.v2", TKEY = "caDmvKit.theme";
+
+  // ---------- spaced-repetition constants (Anki-style defaults) ----------
+  var MIN = 60000, DAY = 86400000;
+  var MIN_EASE = 1.3, START_EASE = 2.5;
+  var LEARN_STEPS = [1, 10];      // minutes
+  var RELEARN_STEPS = [1];        // minutes
+  var GRAD_GOOD = 1, GRAD_EASY = 4; // days
+  var NEW_PER_DAY = 20, NEW_EXTRA = 10;
+  var LEARN_AHEAD = 15 * MIN;
+  var MASTERED_DAYS = 7;
+  var clockOffset = 0;            // test hook only
+  function now() { return Date.now() + clockOffset; }
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
@@ -232,39 +294,147 @@ footer a{color:var(--muted)}
   }
   function catLabel(c) { for (var i = 0; i < CATS.length; i++) { if (CATS[i].id === c) return CATS[i].label; } return c; }
   function catCount(c) { return ITEMS.filter(function (x) { return x.c === c; }).length; }
+  function allIds() { return ITEMS.map(function (x) { return x.id; }); }
+
+  // ---------- SM-2 engine with Anki-style learning steps ----------
+  // card = { state: 'new'|'learning'|'review'|'relearning', ease, interval, reps, lapses, due, step }
+  // interval is in MINUTES while learning/relearning and in DAYS while in review.
+  function round2(x) { return Math.round(x * 100) / 100; }
+  function newCard() { return { state: "new", ease: START_EASE, interval: 0, reps: 0, lapses: 0, due: 0, step: 0 }; }
+  function cloneCard(c) { return { state: c.state, ease: c.ease, interval: c.interval, reps: c.reps, lapses: c.lapses, due: c.due, step: c.step }; }
+  function graduate(c, days, t) { c.state = "review"; c.step = 0; c.interval = days; c.due = t + days * DAY; c.reps += 1; }
+  function inSteps(c, minutes, t) { c.interval = minutes; c.due = t + minutes * MIN; }
+
+  // Pure: returns the next state of `card` (or a brand-new card when null) after `rating` (1 Again, 2 Hard, 3 Good, 4 Easy).
+  function schedule(card, rating, t) {
+    var c = card ? cloneCard(card) : newCard();
+    if (t === undefined) t = now();
+    var s = c.state;
+    if (s === "new" || s === "learning" || s === "relearning") {
+      var steps = s === "relearning" ? RELEARN_STEPS : LEARN_STEPS;
+      var keep = s === "relearning" ? "relearning" : "learning";
+      var st = s === "new" ? 0 : Math.min(c.step, steps.length - 1);
+      if (rating === 1) {
+        c.state = keep; c.step = 0; inSteps(c, steps[0], t);
+      } else if (rating === 2) {
+        c.state = keep; c.step = st;
+        inSteps(c, steps.length > 1 && st === 0 ? Math.round((steps[0] + steps[1]) / 2) : (steps.length === 1 ? Math.round(steps[0] * 1.5) : steps[st]), t);
+      } else if (rating === 3) {
+        if (st + 1 < steps.length) { c.state = keep; c.step = st + 1; inSteps(c, steps[st + 1], t); }
+        else { graduate(c, GRAD_GOOD, t); }
+      } else {
+        c.ease = round2(c.ease + 0.15);
+        graduate(c, GRAD_EASY, t);
+      }
+      return c;
+    }
+    // review
+    if (rating === 1) {
+      c.state = "relearning"; c.step = 0; c.lapses += 1; c.reps = 0;
+      c.ease = round2(Math.max(MIN_EASE, c.ease - 0.2));
+      inSteps(c, RELEARN_STEPS[0], t);
+    } else if (rating === 2) {
+      c.interval = Math.max(1, Math.round(c.interval * 1.2));
+      c.ease = round2(Math.max(MIN_EASE, c.ease - 0.15));
+      c.due = t + c.interval * DAY;
+    } else if (rating === 3) {
+      var iv = c.reps === 0 ? 1 : (c.reps === 1 ? 6 : Math.max(c.interval + 1, Math.round(c.interval * c.ease)));
+      c.interval = iv; c.reps += 1; c.due = t + iv * DAY;
+    } else {
+      c.interval = Math.max(c.interval + 1, Math.round(c.interval * c.ease * 1.3));
+      c.ease = round2(c.ease + 0.15); c.reps += 1; c.due = t + c.interval * DAY;
+    }
+    return c;
+  }
+  function trimNum(x) { return String(Math.round(x * 10) / 10); }
+  function fmtDays(d) { if (d < 31) return d + "d"; if (d < 365) return trimNum(d / 30.4) + "mo"; return trimNum(d / 365) + "y"; }
+  function fmtMinutes(m) { if (m < 60) return m + "m"; if (m < 1440) return trimNum(m / 60) + "h"; return fmtDays(Math.round(m / 1440)); }
+  function fmtCard(c) { return c.state === "review" ? fmtDays(c.interval) : fmtMinutes(c.interval); }
+  // Pure: the label shown under each rating button, e.g. "1m", "10m", "4d".
+  function previewNextInterval(card, rating) { return fmtCard(schedule(card, rating, 0)); }
+  function fmtWait(ms) {
+    var m = Math.round(ms / MIN);
+    if (m < 1) return "less than a minute";
+    if (m < 60) return m + " minute" + (m === 1 ? "" : "s");
+    var h = Math.round(m / 60);
+    if (h < 48) return h + " hour" + (h === 1 ? "" : "s");
+    var d = Math.round(h / 24);
+    return d + " days";
+  }
 
   // ---------- persistence ----------
   var store = { ok: false };
   try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); store.ok = true; } catch (e) { store.ok = false; }
+  function today() { var d = new Date(now()); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function emptyMeta() { return { day: today(), newDone: 0, extra: 0 }; }
+  function cleanIds(arr) { return Array.isArray(arr) ? arr.filter(function (x) { return Number.isInteger(x) && x >= 0 && x < ITEMS.length; }) : []; }
+  function cleanCard(c) {
+    if (!c || typeof c !== "object") return null;
+    var okState = ["new", "learning", "review", "relearning"].indexOf(c.state) >= 0;
+    if (!okState || typeof c.ease !== "number" || typeof c.interval !== "number" || typeof c.due !== "number") return null;
+    return { state: c.state, ease: Math.max(MIN_EASE, c.ease), interval: c.interval, reps: Math.max(0, c.reps | 0), lapses: Math.max(0, c.lapses | 0), due: c.due, step: Math.max(0, c.step | 0) };
+  }
+  // Old format (v1): { marks: { id: "know" | "again" }, missed: [ids] }
+  function migrateV1(p1) {
+    var srs = {}, t = now(), marks = (p1 && p1.marks) || {};
+    Object.keys(marks).forEach(function (k) {
+      var id = Number(k);
+      if (!(Number.isInteger(id) && id >= 0 && id < ITEMS.length)) return;
+      if (marks[k] === "know") srs[id] = { state: "review", ease: START_EASE, interval: 4, reps: 2, lapses: 0, due: t + 4 * DAY, step: 0 };
+      else if (marks[k] === "again") srs[id] = { state: "learning", ease: START_EASE, interval: LEARN_STEPS[0], reps: 0, lapses: 0, due: t, step: 0 };
+    });
+    return srs;
+  }
   function loadProgress() {
-    if (!store.ok) return { marks: {}, missed: [] };
+    var out = { srs: {}, missed: [], meta: emptyMeta(), quizSrs: true, migrated: false };
+    if (!store.ok) return out;
     try {
-      var p = JSON.parse(localStorage.getItem(KEY) || "{}");
-      var marks = (p && typeof p.marks === "object" && p.marks) ? p.marks : {};
-      var missed = (p && Array.isArray(p.missed)) ? p.missed.filter(function (x) { return Number.isInteger(x) && x >= 0 && x < ITEMS.length; }) : [];
-      return { marks: marks, missed: missed };
-    } catch (e) { return { marks: {}, missed: [] }; }
+      var raw2 = localStorage.getItem(KEY);
+      if (raw2) {
+        var p = JSON.parse(raw2);
+        if (p && p.srs && typeof p.srs === "object") {
+          Object.keys(p.srs).forEach(function (k) {
+            var id = Number(k); var c = cleanCard(p.srs[k]);
+            if (Number.isInteger(id) && id >= 0 && id < ITEMS.length && c) out.srs[id] = c;
+          });
+        }
+        out.missed = cleanIds(p && p.missed);
+        if (p && p.meta && typeof p.meta === "object") out.meta = { day: String(p.meta.day || today()), newDone: p.meta.newDone | 0, extra: p.meta.extra | 0 };
+        if (p && p.quizSrs === false) out.quizSrs = false;
+        return out;
+      }
+      var raw1 = localStorage.getItem(KEY1);
+      if (raw1) {
+        var p1 = JSON.parse(raw1);
+        out.srs = migrateV1(p1); out.missed = cleanIds(p1 && p1.missed); out.migrated = true;
+      }
+    } catch (e) {}
+    return out;
   }
   function saveProgress() {
-    if (!store.ok) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ marks: state.marks, missed: state.missed })); } catch (e) {}
+    if (!store.ok) return false;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ v: 2, srs: state.srs, missed: state.missed, meta: state.meta, quizSrs: state.quizSrs }));
+      return true;
+    } catch (e) { return false; }
   }
 
   var saved = loadProgress();
   var state = {
     mode: "cards",
-    marks: saved.marks,       // id -> "know" | "again"
-    missed: saved.missed,     // ids missed in quizzes
+    srs: saved.srs, missed: saved.missed, meta: saved.meta, quizSrs: saved.quizSrs,
     // flashcards
-    fCat: "all", onlyAgain: false, order: ITEMS.map(function (x) { return x.id; }), idx: 0, flipped: false,
+    fmode: "anki", fCat: "all", flipped: false, cur: null, ahead: false, session: 0,
+    bOrder: allIds(), bIdx: 0, newOrder: shuffle(allIds()),
     // quiz
-    kind: "exam", qCat: "parking", qLen: "10", phase: "setup",
+    kind: "exam", qCat: "parking", qLen: "10", smartLen: "15", phase: "setup",
     qs: [], qi: 0, picked: null, answers: [], runKind: "exam"
   };
+  if (saved.migrated) { if (saveProgress()) { try { localStorage.removeItem(KEY1); } catch (e) {} } }
 
   $("nAll").textContent = ITEMS.length;
-  $("subtitle").textContent = ITEMS.length + " questions drawn from the California Driver's Handbook (DL 600, Rev. 6/2025), as flashcards, a practice exam, and a cheat sheet.";
-  $("persistNote").textContent = store.ok ? "Flashcard marks and missed quiz questions are saved in this browser (localStorage) and kept after you close it. " : "This browser is blocking local storage, so progress will not be saved after you close the page. ";
+  $("subtitle").textContent = ITEMS.length + " questions drawn from the California Driver's Handbook (DL 600, Rev. 6/2025), as Anki-style spaced-repetition flashcards, a practice exam, and a cheat sheet.";
+  $("persistNote").textContent = store.ok ? "Your spaced-repetition schedule and missed quiz questions are saved in this browser (localStorage) and kept after you close it. " : "This browser is blocking local storage, so progress will not be saved after you close the page. ";
 
   // ---------- theme ----------
   function currentTheme() {
@@ -282,29 +452,89 @@ footer a{color:var(--muted)}
   renderThemeBtn();
 
   $("resetBtn").addEventListener("click", function () {
-    if (!window.confirm("Clear all flashcard marks and missed quiz questions saved in this browser?")) return;
-    state.marks = {}; state.missed = [];
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    state.idx = 0; state.flipped = false;
+    if (!window.confirm("Clear your spaced-repetition schedule and missed quiz questions saved in this browser?")) return;
+    state.srs = {}; state.missed = []; state.meta = emptyMeta(); state.session = 0; state.ahead = false;
+    try { localStorage.removeItem(KEY); localStorage.removeItem(KEY1); } catch (e) {}
+    state.flipped = false; state.bIdx = 0; state.cur = pickNext(null);
     renderCards(); renderSetup();
   });
 
   // ---------- mode tabs ----------
   function setMode(m) {
     state.mode = m;
-    ["cards", "quiz", "cheat"].forEach(function (x) {
-      $("view-" + x).classList.toggle("hidden", x !== m);
-    });
+    ["cards", "quiz", "cheat"].forEach(function (x) { $("view-" + x).classList.toggle("hidden", x !== m); });
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
       b.setAttribute("aria-selected", b.getAttribute("data-mode") === m ? "true" : "false");
     });
     $("note").classList.toggle("hidden", m === "cheat");
+    if (m === "cards" && state.fmode === "anki") { if (state.cur === null || !inCat(state.cur)) { state.cur = pickNext(null); state.flipped = false; } renderCards(); }
   }
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) {
     b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
   });
 
-  // ---------- flashcards ----------
+  // ---------- queue (Anki-style) ----------
+  function inCat(id) { return state.fCat === "all" || ITEMS[id].c === state.fCat; }
+  function rollMeta() { if (state.meta.day !== today()) state.meta = emptyMeta(); }
+  function allowance() { rollMeta(); return Math.max(0, NEW_PER_DAY + state.meta.extra - state.meta.newDone); }
+  function isNew(c) { return !c || c.state === "new"; }
+  function stats() {
+    var t = now();
+    var r = { total: 0, unseen: 0, learning: 0, due: 0, mastered: 0, started: 0, next: null, newCount: 0 };
+    ITEMS.forEach(function (it) {
+      if (!inCat(it.id)) return;
+      r.total++;
+      var c = state.srs[it.id];
+      if (isNew(c)) { r.unseen++; return; }
+      r.started++;
+      if (c.state === "learning" || c.state === "relearning") r.learning++;
+      else { if (c.due <= t) r.due++; if (c.interval >= MASTERED_DAYS) r.mastered++; }
+      if (c.due > t && (r.next === null || c.due < r.next)) r.next = c.due;
+    });
+    r.newCount = Math.min(r.unseen, allowance());
+    return r;
+  }
+  // Priority: due learning -> due review -> new (within daily limit) -> learning due in the next 15 min.
+  function pickNext(exclude) {
+    var t = now(), L = [], R = [], U = [], N = {}, started = [];
+    ITEMS.forEach(function (it) {
+      var id = it.id; if (!inCat(id)) return;
+      var c = state.srs[id];
+      if (isNew(c)) { N[id] = true; return; }
+      started.push(id);
+      if (c.state === "review") { if (c.due <= t) R.push(id); }
+      else if (c.due <= t) L.push(id);
+      else if (c.due <= t + LEARN_AHEAD) U.push(id);
+    });
+    var byDue = function (a, b) { return state.srs[a].due - state.srs[b].due; };
+    var not = function (id) { return id !== exclude; };
+    L.sort(byDue); R.sort(byDue); U.sort(byDue); started.sort(byDue);
+    var a = L.filter(not); if (a.length) return a[0];
+    a = R.filter(not); if (a.length) return a[0];
+    if (allowance() > 0) { for (var i = 0; i < state.newOrder.length; i++) { if (N[state.newOrder[i]] && not(state.newOrder[i])) return state.newOrder[i]; } }
+    a = U.filter(not); if (a.length) return a[0];
+    var fallback = L.concat(U); if (fallback.length) return fallback[0];   // last card left: do not get stuck
+    if (state.ahead) { a = started.filter(not); if (a.length) return a[0]; if (started.length) return started[0]; }
+    return null;
+  }
+  function rate(r) {
+    if (state.cur === null || !state.flipped) return;
+    var id = state.cur, c = state.srs[id], wasNew = isNew(c);
+    state.srs[id] = schedule(c, r, now());
+    if (wasNew) { rollMeta(); state.meta.newDone++; }
+    state.session++;
+    saveProgress();
+    state.flipped = false;
+    state.cur = pickNext(id);
+    renderCards(); renderSetup();
+  }
+  function statusLabel(c) {
+    if (isNew(c)) return "New";
+    var base = c.state === "learning" ? "Learning" : c.state === "relearning" ? "Relearning" : "Review \u00b7 " + fmtDays(c.interval);
+    return base + " \u00b7 ease " + c.ease.toFixed(2) + (c.lapses ? " \u00b7 " + c.lapses + " lapse" + (c.lapses === 1 ? "" : "s") : "");
+  }
+
+  // ---------- flashcards: render ----------
   var catSelect = $("fCat");
   [{ id: "all", label: "All categories (" + ITEMS.length + ")" }].concat(CATS).forEach(function (c) {
     var o = document.createElement("option");
@@ -312,68 +542,148 @@ footer a{color:var(--muted)}
     o.textContent = c.id === "all" ? c.label : c.label + " (" + catCount(c.id) + ")";
     catSelect.appendChild(o);
   });
-  function deck() {
-    return state.order.map(function (id) { return ITEMS[id]; }).filter(function (it) {
-      return (state.fCat === "all" || it.c === state.fCat) && (!state.onlyAgain || state.marks[it.id] === "again");
-    });
+  function browseDeck() { return state.bOrder.map(function (id) { return ITEMS[id]; }).filter(function (it) { return inCat(it.id); }); }
+  function cnt(label, n, cls) { return '<div class="cnt ' + cls + '"><div class="v">' + n + '</div><div class="l">' + label + "</div></div>"; }
+
+  function faceHtml(card, empty) {
+    return state.flipped
+      ? '<div class="a">' + esc(card.a[0]) + '</div><div class="ex" style="margin-top:10px">' + esc(card.e) + "</div>"
+      : '<div class="q">' + esc(card.q) + "</div>";
   }
-  function go(d) {
-    var dk = deck(); if (!dk.length) return;
-    var cur = Math.min(state.idx, dk.length - 1);
-    state.idx = (cur + d + dk.length) % dk.length;
-    state.flipped = false;
-    renderCards();
+  function renderCounters() {
+    var st = stats();
+    $("counters").innerHTML = cnt("New", st.newCount, "cnt-new") + cnt("Learning", st.learning, "cnt-learn") + cnt("Due", st.due, "cnt-due") + cnt("Mastered", st.mastered, "cnt-mast");
+    var left = allowance();
+    $("cntNote").textContent = "New cards are limited to " + NEW_PER_DAY + " a day (" + left + " left today; " + st.unseen + " unseen in this set). Mastered = a review interval of " + MASTERED_DAYS + " days or more.";
+    return st;
   }
-  function mark(m) {
-    var dk = deck(); if (!dk.length) return;
-    var cur = Math.min(state.idx, dk.length - 1);
+  function renderAnki() {
+    var st = renderCounters();
+    $("fPos").textContent = "Reviewed this session: " + state.session;
+    $("fStats").textContent = "Mastered " + st.mastered + " of " + st.total;
+    $("fBar").style.width = (st.total ? Math.round(st.mastered / st.total * 100) : 0) + "%";
+    var flip = $("flip");
+    var cur = state.cur;
+    if (cur === null) {
+      flip.classList.remove("back");
+      $("cCat").textContent = ""; $("cState").textContent = ""; $("cHint").textContent = "";
+      var nextTxt = st.next !== null ? "Your next card is due in " + fmtWait(st.next - now()) + "." : (st.started === 0 && st.unseen > 0 ? "Study some new cards to get started." : "");
+      $("cBody").innerHTML = '<div class="caught">All caught up for now!</div><div class="ex">' + esc(nextTxt) + (st.unseen > 0 ? " " + st.unseen + " new card" + (st.unseen === 1 ? "" : "s") + " left unseen (daily limit reached)." : "") + "</div>";
+      $("showRow").classList.add("hidden"); $("rateRow").classList.add("hidden"); $("caughtBar").classList.remove("hidden");
+      $("aMoreNew").classList.toggle("hidden", st.unseen === 0);
+      $("aAhead").classList.toggle("hidden", st.started === 0);
+      return;
+    }
+    var card = ITEMS[cur], c = state.srs[cur];
+    flip.classList.toggle("back", state.flipped);
+    $("cCat").textContent = catLabel(card.c);
+    $("cState").textContent = (state.flipped ? "Answer" : "Question") + " \u00b7 " + statusLabel(c);
+    $("cBody").innerHTML = faceHtml(card);
+    $("cHint").textContent = state.flipped ? "Rate how well you remembered it" : "Click the card or press Space to show the answer";
+    $("caughtBar").classList.add("hidden");
+    $("showRow").classList.toggle("hidden", state.flipped);
+    $("rateRow").classList.toggle("hidden", !state.flipped);
+    if (state.flipped) { for (var i = 1; i <= 4; i++) $("ri" + i).textContent = previewNextInterval(c, i); }
+  }
+  function renderBrowse() {
+    var dk = browseDeck(), empty = dk.length === 0;
+    var cur = empty ? 0 : Math.min(state.bIdx, dk.length - 1);
     var card = dk[cur];
-    state.marks[card.id] = m;
-    saveProgress();
-    if (!state.onlyAgain || m === "again") state.idx = (cur + 1) % dk.length;
-    state.flipped = false;
-    renderCards(); renderSetup();
-  }
-  function renderCards() {
-    var dk = deck();
-    var empty = dk.length === 0;
-    var cur = empty ? 0 : Math.min(state.idx, dk.length - 1);
-    var card = dk[cur];
-    var known = dk.filter(function (it) { return state.marks[it.id] === "know"; }).length;
-    var again = dk.filter(function (it) { return state.marks[it.id] === "again"; }).length;
     $("fPos").textContent = empty ? "No cards" : "Card " + (cur + 1) + " of " + dk.length;
-    $("fStats").textContent = "Known " + known + " \u00b7 Study again " + again + " \u00b7 Unmarked " + (dk.length - known - again);
-    $("fBar").style.width = (empty ? 0 : Math.round(known / dk.length * 100)) + "%";
+    $("fStats").textContent = "Browsing does not change your schedule";
+    $("fBar").style.width = (empty ? 0 : Math.round((cur + 1) / dk.length * 100)) + "%";
     var flip = $("flip");
     flip.classList.toggle("back", state.flipped && !empty);
-    if (empty) {
-      $("cCat").textContent = ""; $("cState").textContent = "";
-      $("cBody").innerHTML = '<div class="ex">No cards are marked &ldquo;Study again&rdquo; in this category yet. Turn off the filter to keep studying.</div>';
-      $("cHint").textContent = "";
-    } else {
+    if (empty) { $("cBody").innerHTML = ""; $("cCat").textContent = ""; $("cState").textContent = ""; $("cHint").textContent = ""; }
+    else {
       $("cCat").textContent = catLabel(card.c);
-      $("cState").textContent = (state.flipped ? "Answer" : "Question") + (state.marks[card.id] ? " \u00b7 " + (state.marks[card.id] === "know" ? "Known" : "Study again") : "");
-      $("cBody").innerHTML = state.flipped
-        ? '<div class="a">' + esc(card.a[0]) + '</div><div class="ex" style="margin-top:10px">' + esc(card.e) + "</div>"
-        : '<div class="q">' + esc(card.q) + "</div>";
+      $("cState").textContent = (state.flipped ? "Answer" : "Question") + " \u00b7 " + statusLabel(state.srs[card.id]);
+      $("cBody").innerHTML = faceHtml(card);
       $("cHint").textContent = state.flipped ? "Click to see the question" : "Click to reveal the answer";
     }
     $("fFlip").textContent = state.flipped ? "Show question" : "Flip";
-    ["fPrev", "fNext", "fFlip", "fKnow", "fAgain"].forEach(function (id) { $(id).disabled = empty; });
+    ["fPrev", "fNext", "fFlip"].forEach(function (id) { $(id).disabled = empty; });
   }
-  function toggleFlip() { if (!deck().length) return; state.flipped = !state.flipped; renderCards(); }
+  function renderCards() {
+    var anki = state.fmode === "anki";
+    Array.prototype.forEach.call(document.querySelectorAll("#fModeSeg button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-fmode") === state.fmode ? "true" : "false"); });
+    $("ankiOnly").classList.toggle("hidden", !anki);
+    $("ankiBar").classList.toggle("hidden", !anki);
+    $("browseBar").classList.toggle("hidden", anki);
+    $("cardsCap").innerHTML = anki
+      ? 'Press <span class="kbd">Space</span> to show the answer, then <span class="kbd">1</span> Again <span class="kbd">2</span> Hard <span class="kbd">3</span> Good <span class="kbd">4</span> Easy.'
+      : 'Click the card or press <span class="kbd">Space</span> to flip. <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> move. Browsing never changes your schedule.';
+    catSelect.value = state.fCat;
+    if (anki) renderAnki(); else renderBrowse();
+  }
+  function setFmode(m) {
+    state.fmode = m; state.flipped = false; state.ahead = false; state.bIdx = 0;
+    if (m === "anki") state.cur = pickNext(null);
+    renderCards();
+  }
+  function resetPosition() {
+    state.flipped = false; state.ahead = false; state.bIdx = 0;
+    if (state.fmode === "anki") state.cur = pickNext(null);
+    renderCards();
+  }
+  function toggleFlip() {
+    if (state.fmode === "anki") { if (state.cur === null) return; }
+    else if (!browseDeck().length) return;
+    state.flipped = !state.flipped; renderCards();
+  }
+  function browseGo(d) {
+    var dk = browseDeck(); if (!dk.length) return;
+    var cur = Math.min(state.bIdx, dk.length - 1);
+    state.bIdx = (cur + d + dk.length) % dk.length; state.flipped = false; renderCards();
+  }
   $("flip").addEventListener("click", toggleFlip);
+  $("aShow").addEventListener("click", toggleFlip);
   $("fFlip").addEventListener("click", toggleFlip);
-  $("fPrev").addEventListener("click", function () { go(-1); });
-  $("fNext").addEventListener("click", function () { go(1); });
-  $("fKnow").addEventListener("click", function () { mark("know"); });
-  $("fAgain").addEventListener("click", function () { mark("again"); });
-  $("fShuffle").addEventListener("click", function () { state.order = shuffle(ITEMS.map(function (x) { return x.id; })); state.idx = 0; state.flipped = false; renderCards(); });
-  $("fReset").addEventListener("click", function () { state.marks = {}; saveProgress(); state.idx = 0; state.flipped = false; renderCards(); });
-  catSelect.addEventListener("change", function () { state.fCat = catSelect.value; state.idx = 0; state.flipped = false; renderCards(); });
-  $("onlyAgain").addEventListener("change", function () { state.onlyAgain = $("onlyAgain").checked; state.idx = 0; state.flipped = false; renderCards(); });
+  $("fPrev").addEventListener("click", function () { browseGo(-1); });
+  $("fNext").addEventListener("click", function () { browseGo(1); });
+  $("fShuffle").addEventListener("click", function () { state.bOrder = shuffle(allIds()); state.bIdx = 0; state.flipped = false; renderCards(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rate]"), function (b) {
+    b.addEventListener("click", function () { rate(Number(b.getAttribute("data-rate"))); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#fModeSeg button"), function (b) {
+    b.addEventListener("click", function () { setFmode(b.getAttribute("data-fmode")); });
+  });
+  catSelect.addEventListener("change", function () { state.fCat = catSelect.value; resetPosition(); });
+  $("aMoreNew").addEventListener("click", function () { rollMeta(); state.meta.extra += NEW_EXTRA; saveProgress(); state.flipped = false; state.cur = pickNext(null); renderCards(); });
+  $("aAhead").addEventListener("click", function () { state.ahead = true; state.flipped = false; state.cur = pickNext(null); renderCards(); });
+  $("aBrowse").addEventListener("click", function () { setFmode("browse"); });
 
   // ---------- quiz ----------
+  function weightFor(id) {
+    var t = now(), c = state.srs[id], w;
+    if (isNew(c)) w = 2;
+    else {
+      w = 1 + c.lapses * 3 + Math.max(0, START_EASE - c.ease) * 4;
+      if (c.state !== "review") w += 3;
+      if (c.due <= t) w += 5;
+      if (c.state === "review" && c.interval >= 21 && c.due > t) w = 0.3 + c.lapses * 3;
+    }
+    if (state.missed.indexOf(id) >= 0) w += 3;
+    return Math.max(0.05, w);
+  }
+  // Weighted sampling without replacement (Efraimidis-Spirakis): key = u^(1/w), keep the largest.
+  function smartPick(n) {
+    var keyed = ITEMS.map(function (it) { return { id: it.id, k: Math.pow(Math.random(), 1 / weightFor(it.id)) }; });
+    keyed.sort(function (a, b) { return b.k - a.k; });
+    return keyed.slice(0, n).map(function (x) { return x.id; });
+  }
+  function srsFromQuiz(id, ok) {
+    if (!state.quizSrs) return;
+    var c = state.srs[id], t = now();
+    if (!ok) {
+      var was = c ? c.state : "new";
+      var n = schedule(c, 1, t);
+      if (was === "new" || was === "learning") n.lapses = (c ? c.lapses : 0) + 1;
+      state.srs[id] = n;
+    } else if (isNew(c) || c.due <= t) {
+      state.srs[id] = schedule(c, 3, t);
+    }
+  }
   function launch(ids, k) {
     state.qs = ids.map(function (id) { return { id: id, order: shuffle([0, 1, 2]) }; });
     state.qi = 0; state.picked = null; state.answers = []; state.runKind = k; state.phase = "run";
@@ -384,6 +694,10 @@ footer a{color:var(--muted)}
       b.setAttribute("aria-pressed", b.getAttribute("data-kind") === state.kind ? "true" : "false");
     });
     $("missedCount").textContent = state.missed.length;
+    $("quizSrs").checked = state.quizSrs;
+    $("quizSrsCap").textContent = state.quizSrs
+      ? "On: a wrong answer puts the card back in your Anki queue as Again; a right answer on a new or due card counts as Good."
+      : "Off: quizzes will not change your spaced-repetition schedule (missed questions are still listed).";
     var info = $("kindInfo");
     if (state.kind === "exam") {
       info.innerHTML = '<p style="margin:0">36 random questions from the whole bank. Pass mark: 30 correct (the adult, 18+ format; under-18 applicants get 46 questions and need 38).</p>';
@@ -395,6 +709,14 @@ footer a{color:var(--muted)}
       Array.prototype.forEach.call(info.querySelectorAll("[data-len]"), function (b) {
         b.addEventListener("click", function () { state.qLen = b.getAttribute("data-len"); renderSetup(); });
       });
+    } else if (state.kind === "smart") {
+      var t = now(), dueN = 0, lapsedN = 0;
+      ITEMS.forEach(function (it) { var c = state.srs[it.id]; if (c && c.state !== "new") { if (c.due <= t) dueN++; if (c.lapses > 0) lapsedN++; } });
+      var seg2 = ["15", "36"].map(function (v) { return '<button type="button" data-slen="' + v + '" aria-pressed="' + (state.smartLen === v) + '">' + v + " questions</button>"; }).join("");
+      info.innerHTML = '<div class="row mid"><div class="seg">' + seg2 + '</div></div><p style="margin:12px 0 0">Picks questions weighted toward cards you have lapsed, that are due now, or that have low ease, then cards you have not seen yet. Right now: ' + dueN + " due, " + lapsedN + " with lapses.</p>";
+      Array.prototype.forEach.call(info.querySelectorAll("[data-slen]"), function (b) {
+        b.addEventListener("click", function () { state.smartLen = b.getAttribute("data-slen"); renderSetup(); });
+      });
     } else {
       info.innerHTML = '<p style="margin:0">' + (state.missed.length === 0
         ? "Nothing missed yet. Questions you get wrong in any quiz land here, and drop off once you answer them right in this mode."
@@ -405,12 +727,15 @@ footer a{color:var(--muted)}
   Array.prototype.forEach.call(document.querySelectorAll("#kindSeg button"), function (b) {
     b.addEventListener("click", function () { state.kind = b.getAttribute("data-kind"); renderSetup(); });
   });
+  $("quizSrs").addEventListener("change", function () { state.quizSrs = $("quizSrs").checked; saveProgress(); renderSetup(); });
   $("qStart").addEventListener("click", function () {
     if (state.kind === "exam") {
-      launch(shuffle(ITEMS.map(function (x) { return x.id; })).slice(0, 36), "exam");
+      launch(shuffle(allIds()).slice(0, 36), "exam");
     } else if (state.kind === "category") {
       var pool = shuffle(ITEMS.filter(function (x) { return x.c === state.qCat; }).map(function (x) { return x.id; }));
       launch(state.qLen === "all" ? pool : pool.slice(0, Number(state.qLen)), "category");
+    } else if (state.kind === "smart") {
+      launch(smartPick(Number(state.smartLen)), "smart");
     } else if (state.missed.length) {
       launch(shuffle(state.missed.slice()), "missed");
     }
@@ -427,6 +752,7 @@ footer a{color:var(--muted)}
     state.answers.push({ id: cur.id, ok: ok });
     if (!ok) { if (state.missed.indexOf(cur.id) < 0) state.missed.push(cur.id); }
     else if (state.runKind === "missed") { state.missed = state.missed.filter(function (x) { return x !== cur.id; }); }
+    srsFromQuiz(cur.id, ok);
     saveProgress();
     renderRun(); renderSetup();
   }
@@ -440,7 +766,7 @@ footer a{color:var(--muted)}
     if (!cur) return;
     var item = ITEMS[cur.id];
     var answered = state.picked !== null;
-    $("rTitle").textContent = state.runKind === "exam" ? "Practice exam" : state.runKind === "missed" ? "Missed-question review" : catLabel(state.qCat) + " quiz";
+    $("rTitle").textContent = state.runKind === "exam" ? "Practice exam" : state.runKind === "missed" ? "Missed-question review" : state.runKind === "smart" ? "Smart review" : catLabel(state.qCat) + " quiz";
     $("rPos").textContent = "Question " + (state.qi + 1) + " of " + state.qs.length + " \u00b7 " + catLabel(item.c);
     var cs = correctSoFar();
     $("rScore").textContent = cs + " correct \u00b7 " + (state.answers.length - cs) + " wrong \u00b7 need " + passNeed() + " to pass";
@@ -507,13 +833,13 @@ footer a{color:var(--muted)}
   $("rQuit").addEventListener("click", function () { state.phase = "setup"; renderQuiz(); });
   $("dRetry").addEventListener("click", function () { launch(shuffle(state.qs.map(function (q) { return q.id; })), state.runKind); });
   $("dMissed").addEventListener("click", function () { if (state.missed.length) launch(shuffle(state.missed.slice()), "missed"); });
-  $("dExam").addEventListener("click", function () { launch(shuffle(ITEMS.map(function (x) { return x.id; })).slice(0, 36), "exam"); });
+  $("dExam").addEventListener("click", function () { launch(shuffle(allIds()).slice(0, 36), "exam"); });
   $("dSetup").addEventListener("click", function () { state.phase = "setup"; renderQuiz(); });
 
   // ---------- cheat sheet ----------
   function renderCheat() {
     var html = "";
-    var dots = { Red: "#dc2626", White: "#ffffff", Green: "#16a34a", Yellow: "#eab308", Blue: "#2563eb" };
+    var dots = { Red: "#dc2626", White: "#ffffff", Green: "#16a34a", Blue: "#2563eb" };
     DATA.cheat.forEach(function (t) {
       var isCurb = t.h === "Curb colors";
       html += '<div class="card"><h2>' + esc(t.h) + '</h2><div style="overflow-x:auto"><table><thead><tr>' +
@@ -538,23 +864,36 @@ footer a{color:var(--muted)}
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (state.mode === "cards") {
       if (k === " " || k === "Spacebar" || k === "f") { e.preventDefault(); if (el && el.blur && el !== document.body) el.blur(); toggleFlip(); }
-      else if (k === "ArrowRight") { e.preventDefault(); go(1); }
-      else if (k === "ArrowLeft") { e.preventDefault(); go(-1); }
-      else if (k === "k") { mark("know"); }
-      else if (k === "a") { mark("again"); }
+      else if (state.fmode === "browse") {
+        if (k === "ArrowRight") { e.preventDefault(); browseGo(1); }
+        else if (k === "ArrowLeft") { e.preventDefault(); browseGo(-1); }
+      } else if (k === "1" || k === "2" || k === "3" || k === "4") { if (state.flipped) { e.preventDefault(); rate(Number(k)); } }
     } else if (state.mode === "quiz" && state.phase === "run") {
       if (k === "1" || k === "2" || k === "3") { pick(Number(k) - 1); }
       else if (k === "ArrowRight" || (k === "Enter" && tag !== "BUTTON")) { e.preventDefault(); next(); }
     }
   });
 
-  // Release focus from flashcard controls after use so Space/Enter/K/A act on the card, not the last-clicked control.
-  ["fPrev", "fFlip", "fNext", "fKnow", "fAgain", "fShuffle", "fReset", "onlyAgain", "fCat", "resetBtn", "themeBtn"].forEach(function (id) {
-    var node = $(id); if (!node) return;
-    node.addEventListener(node.tagName === "BUTTON" ? "click" : "change", function () { setTimeout(function () { node.blur(); }, 0); });
+  // Release focus from any control after use so Space/Enter/1-4 act on the card, never on the last-clicked control.
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (b && !b.classList.contains("choice")) setTimeout(function () { b.blur(); }, 0);
   });
-  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (b) { b.addEventListener("click", function () { b.blur(); }); });
+  document.addEventListener("change", function (e) {
+    var n = e.target; if (n && n.blur) setTimeout(function () { n.blur(); }, 0);
+  });
+
+  // Keep the counters (and an empty queue) fresh as learning cards come due.
+  setInterval(function () {
+    if (state.mode !== "cards" || state.fmode !== "anki") return;
+    if (state.cur === null) { state.cur = pickNext(null); renderCards(); } else { renderCounters(); }
+  }, 10000);
+
+  // Small hook used by the automated tests; harmless in normal use.
+  window.DmvKit = { schedule: schedule, previewNextInterval: previewNextInterval, newCard: newCard, state: state, stats: stats, pickNext: pickNext, smartPick: smartPick, weightFor: weightFor, now: now, advance: function (ms) { clockOffset += ms; } };
+
   setMode("cards");
+  state.cur = pickNext(null);
   renderCards();
   renderQuiz();
 })();
