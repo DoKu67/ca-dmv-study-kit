@@ -236,7 +236,7 @@ footer a{color:var(--muted)}
       <h2>Multiple-choice quiz</h2>
       <p class="cap">Five choices (A&ndash;E) per question, harder than the real DMV test&rsquo;s three. <span class="kbd">1</span>&ndash;<span class="kbd">5</span> or <span class="kbd">A</span>&ndash;<span class="kbd">E</span> to answer, <span class="kbd">Enter</span> or <span class="kbd">&rarr;</span> for next.</p>
       <div class="seg" id="kindSeg">
-        <button type="button" data-kind="exam">Practice exam (36)</button>
+        <button type="button" data-kind="exam">Practice exam (40)</button>
         <button type="button" data-kind="category">By category</button>
         <button type="button" data-kind="smart">Smart review (due &amp; weakest)</button>
         <button type="button" data-kind="missed">Missed questions <span class="count" id="missedCount">0</span></button>
@@ -790,7 +790,7 @@ footer a{color:var(--muted)}
     } else if (state.kind === "smart") {
       var t = now(), dueN = 0, lapsedN = 0;
       ITEMS.forEach(function (it) { var c = state.srs[it.id]; if (c && c.state !== "new") { if (c.due <= t) dueN++; if (c.lapses > 0) lapsedN++; } });
-      var seg2 = ["15", "36"].map(function (v) { return '<button type="button" data-slen="' + v + '" aria-pressed="' + (state.smartLen === v) + '">' + v + " questions</button>"; }).join("");
+      var seg2 = ["15", "40"].map(function (v) { return '<button type="button" data-slen="' + v + '" aria-pressed="' + (state.smartLen === v) + '">' + v + " questions</button>"; }).join("");
       info.innerHTML = '<div class="row mid"><div class="seg">' + seg2 + '</div></div><p style="margin:12px 0 0">Picks questions weighted toward cards you have lapsed, that are due now, or that have low ease, then cards you have not seen yet. Right now: ' + dueN + " due, " + lapsedN + " with lapses.</p>";
       Array.prototype.forEach.call(info.querySelectorAll("[data-slen]"), function (b) {
         b.addEventListener("click", function () { state.smartLen = b.getAttribute("data-slen"); renderSetup(); });
@@ -808,7 +808,7 @@ footer a{color:var(--muted)}
   $("quizSrs").addEventListener("change", function () { state.quizSrs = $("quizSrs").checked; saveProgress(); renderSetup(); });
   $("qStart").addEventListener("click", function () {
     if (state.kind === "exam") {
-      launch(shuffle(allIds()).slice(0, 36), "exam");
+      launch(shuffle(allIds()).slice(0, 40), "exam");
     } else if (state.kind === "category") {
       var pool = shuffle(ITEMS.filter(function (x) { return x.c === state.qCat; }).map(function (x) { return x.id; }));
       launch(state.qLen === "all" ? pool : pool.slice(0, Number(state.qLen)), "category");
@@ -820,7 +820,7 @@ footer a{color:var(--muted)}
   });
 
   function correctSoFar() { return state.answers.filter(function (a) { return a.ok; }).length; }
-  function passNeed() { return state.runKind === "exam" ? 30 : Math.ceil(state.qs.length * 0.83); }
+  function passNeed() { return state.runKind === "exam" ? 34 : Math.ceil(state.qs.length * 0.83); }
 
   function pick(choice) {
     if (state.phase !== "run" || state.picked !== null || !state.qs.length) return;
@@ -914,7 +914,7 @@ footer a{color:var(--muted)}
   $("rQuit").addEventListener("click", function () { state.phase = "setup"; renderQuiz(); });
   $("dRetry").addEventListener("click", function () { launch(shuffle(state.qs.map(function (q) { return q.id; })), state.runKind); });
   $("dMissed").addEventListener("click", function () { if (state.missed.length) launch(shuffle(state.missed.slice()), "missed"); });
-  $("dExam").addEventListener("click", function () { launch(shuffle(allIds()).slice(0, 36), "exam"); });
+  $("dExam").addEventListener("click", function () { launch(shuffle(allIds()).slice(0, 40), "exam"); });
   $("dSetup").addEventListener("click", function () { state.phase = "setup"; renderQuiz(); });
 
   // ---------- cheat sheet ----------
